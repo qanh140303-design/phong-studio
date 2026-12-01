@@ -1,0 +1,8 @@
+# Agents, skills and shell scripts must stay LF on every machine
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.wav binary
+*.mp4 binary

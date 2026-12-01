@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi" data-composition-variables='[
+  {"id":"ctaLine","type":"string","label":"CTA line","default":"Comment MẪU để nhận link"},
+  {"id":"ctaSub","type":"string","label":"Where the link is","default":"Link ở bình luận ghim"},
+  {"id":"warning","type":"string","label":"Required warning (regulated products; empty = hidden)","default":""}
+]'>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #ugc-cta { position: absolute; inset: 0; background: var(--accent, #E02B2B); overflow: hidden; }
+        #ugc-cta .box { position: absolute; left: var(--safe-l, 70px); right: var(--safe-r, 150px); top: calc(var(--chip-t, 292px) + 90px); bottom: var(--scene-b, 760px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 36px; }
+        #ugc-cta .line { font-size: 96px; line-height: 1.25; font-weight: 800; text-wrap: balance; }
+        #ugc-cta .sub { font-size: 48px; line-height: 1.25; font-weight: 600; }
+        /* Required warning: at least caption size (64 px), contrasting, inside the box (House rule 2). */
+        #ugc-cta .warn { font-size: 64px; line-height: 1.25; font-weight: 800; background: #fff; color: var(--ink, #1E1E1E); padding: 24px 32px; border-radius: 24px; }
+        #ugc-cta .warn:empty { display: none; }
+      </style>
+      <div id="ugc-cta" data-composition-id="ugc-cta" data-width="1080" data-height="1920">
+        <div class="box">
+          <div class="line" id="ugc-cta-line" data-var-text="ctaLine">Comment MẪU để nhận link</div>
+          <div class="sub" id="ugc-cta-sub" data-var-text="ctaSub">Link ở bình luận ghim</div>
+          <div class="warn" id="ugc-cta-warn" data-var-text="warning"></div>
+        </div>
+      </div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#ugc-cta-line", { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.42, ease: "back.out(1.8)" }, 0.1);
+        tl.fromTo("#ugc-cta-sub", { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power4.out" }, 0.5);
+        tl.fromTo("#ugc-cta-warn", { y: 36, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power4.out" }, 0.8);
+        window.__timelines["ugc-cta"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

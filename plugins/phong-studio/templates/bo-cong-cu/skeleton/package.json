@@ -1,0 +1,11 @@
+{
+  "name": "skeleton",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npx --no -- hyperframes@0.8.177 preview",
+    "check": "npx --no -- hyperframes@0.8.177 check",
+    "render": "npx --no -- hyperframes@0.8.177 render",
+    "publish": "npx --no -- hyperframes@0.8.177 publish"
+  }
+}

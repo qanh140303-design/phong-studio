@@ -1,0 +1,8 @@
+{
+  "name": "hyperframes-core-for-carve",
+  "private": true,
+  "description": "Holds @hyperframes/core 0.8.177 so carve.mjs can run with --core <this folder>. /phong-setup runs npm install here (node_modules is not shipped).",
+  "dependencies": {
+    "@hyperframes/core": "0.8.177"
+  }
+}

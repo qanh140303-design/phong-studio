@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi" data-composition-variables='[
+  {"id":"productImage","type":"string","label":"Product image path","default":"assets/product.png"},
+  {"id":"productName","type":"string","label":"Product name","default":"Tên sản phẩm mẫu"},
+  {"id":"productTag","type":"string","label":"One-line use","default":"Dùng đơn giản mỗi ngày"}
+]'>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #ugc-product { position: absolute; inset: 0; background: var(--paper, #F2ECE1); color: var(--ink, #1E1E1E); overflow: hidden; }
+        #ugc-product .box { position: absolute; left: var(--safe-l, 70px); right: var(--safe-r, 150px); top: calc(var(--chip-t, 292px) + 90px); bottom: var(--scene-b, 760px); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 36px; }
+        #ugc-product .photo { width: 100%; flex: 1 1 auto; min-height: 0; border-radius: 30px; overflow: hidden; box-shadow: 0 14px 34px rgba(30, 30, 30, 0.18); background: #fff; }
+        #ugc-product .photo img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 40%; }
+        #ugc-product .name { font-size: 64px; line-height: 1.2; font-weight: 800; text-align: center; text-wrap: balance; }
+        #ugc-product .tag { font-size: 40px; line-height: 1.2; font-weight: 600; text-align: center; color: var(--accent, #E02B2B); }
+      </style>
+      <div id="ugc-product" data-composition-id="ugc-product" data-width="1080" data-height="1920">
+        <div class="box">
+          <div class="photo" id="ugc-product-photo"><img id="ugc-product-img" src="assets/product.png" data-var-src="productImage" alt="" /></div>
+          <div class="name" id="ugc-product-name" data-var-text="productName">Tên sản phẩm mẫu</div>
+          <div class="tag" id="ugc-product-tag" data-var-text="productTag">Dùng đơn giản mỗi ngày</div>
+        </div>
+      </div>
+      <script>
+        // Slow push-in on the real packshot (Ken Burns, one tween). Text rises in behind it.
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#ugc-product-photo", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "power3.out" }, 0);
+        tl.fromTo("#ugc-product-img", { scale: 1 }, { scale: 1.08, duration: 5, ease: "none" }, 0);
+        tl.fromTo("#ugc-product-name", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power4.out" }, 0.3);
+        tl.fromTo("#ugc-product-tag", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power4.out" }, 0.5);
+        window.__timelines["ugc-product"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

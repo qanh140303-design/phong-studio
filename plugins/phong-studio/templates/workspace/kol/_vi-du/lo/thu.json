@@ -1,0 +1,25 @@
+{
+ "ten": "Lan × miến gà · lô thử",
+ "nhan_vat": "_vi-du",
+ "san_pham_slug": "_vi-du-mien-ga",
+ "flow_project": "Lan · miến gà · lô thử",
+ "cap": 120,
+ "runs": [
+  {
+   "run": "kol/_vi-du/thu-mien-ga",
+   "che_do": "none",
+   "broll": "none",
+   "pov": false
+  }
+ ],
+ "anh_them": [
+  {
+   "ra": "san-pham/_vi-du-mien-ga/kho-xen/x01.png",
+   "refs": [
+    "san-pham/_vi-du-mien-ga/ref/san-pham-sheet.jpg",
+    "kol/_vi-du/ho-so/nha/R3.png"
+   ],
+   "prompt": "Photorealistic vertical 9:16 close-up food photo taken with a smartphone, natural light. One closed square Miến Gà bowl on the white marble island, label facing the camera. No people and no hands, no text overlay, no watermark."
+  }
+ ]
+}

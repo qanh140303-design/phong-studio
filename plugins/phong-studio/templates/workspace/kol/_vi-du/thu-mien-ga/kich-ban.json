@@ -1,0 +1,87 @@
+{
+ "_ghi_chu": "Lần chạy MẪU (4 cảnh, lô song song). Chạy thử không tốn gì: python -X utf8 <plugin>/scripts/kol/lo.py kiem kol/_vi-du/lo/thu.json",
+ "nhan_vat": "_vi-du",
+ "san_pham_slug": "_vi-du-mien-ga",
+ "slug": "thu-mien-ga",
+ "san_pham": "Miến Gà sấy thăng hoa (hộp vuông 85 g) · ví dụ",
+ "vat_pham_en": "the square Miến Gà paper bowl",
+ "anh_chinh": "san-pham/_vi-du-mien-ga/ref/hop-mat-ben.png",
+ "mau_chinh": "#8A5A1F",
+ "link": "[LINK]",
+ "nen_tang": [
+  "tiktok"
+ ],
+ "nhac": {
+  "file": "kho-nhac/vi-du/vi-du.mp3",
+  "lufs": -16.1
+ },
+ "song_song": true,
+ "the": [],
+ "goc": "Chủ nhật ngủ dậy muộn, đói mà lười nấu: xuống bếp nấu một hộp miến",
+ "nhan_giao": "lan mien ga thu",
+ "nhan": [
+  "Chủ nhật",
+  "nước sôi",
+  "4, 5 phút",
+  "nóng hổi"
+ ],
+ "canh": [
+  {
+   "noi": "Chủ nhật ngủ một mạch tới trưa, dậy đói mà chả muốn nấu gì.",
+   "trang_thai": {
+    "phong": "R6",
+    "gio": "ngay",
+    "trang_phuc": "o_nha",
+    "goc": "truoc",
+    "mat": "A1",
+    "hop": "khong",
+    "khong": [
+     "any kitchen item"
+    ]
+   },
+   "khung_en": "She sits up on the soft white bed in late-morning daylight, arms raised in a lazy stretch, sleepy smile at the camera.",
+   "hanh_dong_en": "Front view at chest height: she finishes a stretch with a small yawn, then looks at the camera and talks with a lazy smile.",
+   "phat_am_en": "Delivery: sleepy and lazy at first, a little whiny on \"dậy đói\"."
+  },
+  {
+   "noi": "May mà còn hộp miến gà, mở ra thấy khô cong queo thế này thôi.",
+   "trang_thai": {
+    "phong": "R3",
+    "gio": "ngay",
+    "trang_phuc": "o_nha",
+    "goc": "truoc",
+    "mat": "A1",
+    "hop": "dong",
+    "hop_sau": "mo_kho"
+   },
+   "khung_en": "She stands at the white marble island holding the closed square bowl at chest level, label facing the camera.",
+   "hanh_dong_en": "She peels the lid back and tilts the open dry bowl toward the camera."
+  },
+  {
+   "noi": "Rót nước sôi tới vạch, đậy nắp lại, chờ bốn, năm phút thôi.",
+   "trang_thai": {
+    "phong": "R3",
+    "gio": "ngay",
+    "trang_phuc": "o_nha",
+    "goc": "tay",
+    "hop": "dang_rot",
+    "hop_sau": "cho"
+   },
+   "khung_en": "Close-up from above: her hands hold a kettle over the open dry bowl on the marble island.",
+   "hanh_dong_en": "Her hands pour boiling water to the line, then press the lid back on."
+  },
+  {
+   "noi": "Nóng hổi rồi này, link mình để ở caption nha.",
+   "trang_thai": {
+    "phong": "R3",
+    "gio": "ngay",
+    "trang_phuc": "o_nha",
+    "goc": "truoc",
+    "mat": "A2",
+    "hop": "chin"
+   },
+   "khung_en": "She holds the open steaming bowl at chest level and smiles at the camera.",
+   "hanh_dong_en": "She lifts the bowl a little toward the camera, steam rising, and points down to the caption."
+  }
+ ]
+}

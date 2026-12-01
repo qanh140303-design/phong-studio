@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi" data-composition-variables='[
+  {"id":"benefit1","type":"string","label":"Benefit 1","default":"Lợi ích thứ nhất"},
+  {"id":"benefit2","type":"string","label":"Benefit 2","default":"Lợi ích thứ hai"},
+  {"id":"benefit3","type":"string","label":"Benefit 3","default":"Lợi ích thứ ba"},
+  {"id":"proofNote","type":"string","label":"Proof line (label or store page fact)","default":"Nhãn: thông tin có trên bao bì"}
+]'>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #ugc-proof { position: absolute; inset: 0; background: var(--paper, #F2ECE1); color: var(--ink, #1E1E1E); overflow: hidden; }
+        #ugc-proof .box { position: absolute; left: var(--safe-l, 70px); right: var(--safe-r, 150px); top: calc(var(--chip-t, 292px) + 90px); bottom: var(--scene-b, 760px); display: flex; flex-direction: column; justify-content: center; gap: 36px; }
+        #ugc-proof .row { display: flex; align-items: center; gap: 28px; padding: 30px 34px; border-radius: 28px; background: #fff; box-shadow: 0 12px 32px rgba(30, 30, 30, 0.12); font-size: 58px; line-height: 1.2; font-weight: 800; }
+        #ugc-proof .ck { flex: 0 0 84px; height: 84px; border-radius: 50%; background: #1E4A2A; display: flex; align-items: center; justify-content: center; }
+        #ugc-proof .ck svg { width: 52px; height: 52px; }
+        #ugc-proof .note { font-size: 40px; line-height: 1.3; font-weight: 600; text-align: center; }
+      </style>
+      <div id="ugc-proof" data-composition-id="ugc-proof" data-width="1080" data-height="1920">
+        <div class="box">
+          <div class="row" id="ugc-proof-r1"><div class="ck"><svg viewBox="0 0 100 100"><path d="M24 52 L42 70 L76 32" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div><span data-var-text="benefit1">Lợi ích thứ nhất</span></div>
+          <div class="row" id="ugc-proof-r2"><div class="ck"><svg viewBox="0 0 100 100"><path d="M24 52 L42 70 L76 32" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div><span data-var-text="benefit2">Lợi ích thứ hai</span></div>
+          <div class="row" id="ugc-proof-r3"><div class="ck"><svg viewBox="0 0 100 100"><path d="M24 52 L42 70 L76 32" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div><span data-var-text="benefit3">Lợi ích thứ ba</span></div>
+          <div class="note" id="ugc-proof-note" data-var-text="proofNote">Nhãn: thông tin có trên bao bì</div>
+        </div>
+      </div>
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        ["r1", "r2", "r3"].forEach((r, i) => {
+          tl.fromTo("#ugc-proof-" + r, { x: 90, opacity: 0, scale: 0.92 }, { x: 0, opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 0.2 + i * 1.2);
+        });
+        tl.fromTo("#ugc-proof-note", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 4.2);
+        window.__timelines["ugc-proof"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "_note": "Edit this file, then run: node apply-vars.mjs   (rewrites the marked blocks in index.html and compositions/captions.html)",
+  "aspect": "9:16",
+  "durations": { "hook": 3, "product": 5, "proof": 7, "cta": 6 },
+  "colors": { "accent": "#E02B2B", "ink": "#1E1E1E", "paper": "#F2ECE1" },
+  "assets": {
+    "productImage": "assets/product.png",
+    "voice": "assets/vo-placeholder.mp3",
+    "music": "assets/music-placeholder.mp3",
+    "sfxHook": "assets/whoosh-short.mp3",
+    "sfxCta": "assets/pop.mp3"
+  },
+  "texts": {
+    "disclosure": "",
+    "hookLead": "DỪNG LẠI",
+    "hookLine": "Mắc lỗi này thì phí tiền",
+    "productName": "Tên sản phẩm mẫu",
+    "productTag": "Dùng đơn giản mỗi ngày",
+    "benefit1": "Lợi ích thứ nhất",
+    "benefit2": "Lợi ích thứ hai",
+    "benefit3": "Lợi ích thứ ba",
+    "proofNote": "Nhãn: thông tin có trên bao bì",
+    "ctaLine": "Comment MẪU để nhận link",
+    "ctaSub": "Link ở bình luận ghim",
+    "warning": ""
+  },
+  "captions": [
+    { "start": 0.1, "end": 2.6, "text": "Mắc lỗi này thì phí tiền", "hl": ["phí tiền"] },
+    { "start": 3.0, "end": 5.6, "text": "Sản phẩm mẫu dùng rất đơn giản", "hl": ["đơn giản"] },
+    { "start": 8.0, "end": 11.4, "text": "Ba lợi ích có trên nhãn", "hl": ["ba lợi ích"] },
+    { "start": 15.0, "end": 18.6, "text": "Comment MẪU để nhận link", "hl": ["MẪU"] }
+  ]
+}

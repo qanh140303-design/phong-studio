@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="vi" data-composition-variables='[
+  {"id":"disclosure","type":"string","label":"Disclosure chip text (exactly as in final-post.md, no #)","default":""}
+]'>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #ugc-chip { position: absolute; inset: 0; pointer-events: none; }
+        /* Owner, 26/10/2026: no disclosure chip on the video; an empty text hides the pill. */
+        #ugc-chip .pill:empty { display: none; }
+        /* Disclosure chip: from frame 1 to the end. 9:16 top is 292 px (platform manuals), >= 26 px text. */
+        #ugc-chip .pill { position: absolute; top: var(--chip-t, 292px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 28px; font-weight: 600; line-height: 1; padding: 13px 28px 14px; border-radius: 999px; background: rgba(30, 30, 30, 0.78); color: #fff; }
+      </style>
+      <div id="ugc-chip" data-composition-id="ugc-chip" data-width="1080" data-height="1920">
+        <div class="pill" id="ugc-chip-pill" data-var-text="disclosure"></div>
+      </div>
+      <script>
+        window.__timelines["ugc-chip"] = gsap.timeline({ paused: true });
+      </script>
+    </template>
+  </body>
+</html>

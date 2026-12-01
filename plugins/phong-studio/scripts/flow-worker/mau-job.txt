@@ -1,0 +1,19 @@
+Flow job · {DU_AN}
+Task: {VIEC} in Google Flow in the owner's Chrome, as FAST as possible, then download. Post nothing. Do not save any character.
+Owner-approved Flow credit cap for this whole task: {CAP}. Before each generation read the credit cost Flow shows; if the next step would pass the cap, stop and print why.
+Read the flow-browser skill first ({FLOW_SKILL}: Flow browser access and the download workaround). Then read the whole job spec {SPEC}: its prompts in code blocks are the exact prompts to use.
+
+1. tabs_context_mcp, then a NEW tab at https://flow.google.com/ (already signed in). {DU_AN_BUOC}
+2. Images: {ANH}
+   Chrome only uploads from the session folders: copy the files to your scratchpad under the same names first. Under 10 MB per file_upload call.
+   If Flow shows the "Quyền sử dụng hình ảnh này" dialog, do NOT accept it: stop and print that the owner must decide.
+3. Settings chip: {CAI_DAT}. Agent toggle off. The chip must show the expected credit cost before every submit.
+4. For each clip, in this order: {CLIP}
+   - Check the prompt-bar chips / start slot by img src key before submitting.
+   - Put the prompt in with JS: focus [contenteditable=true], document.execCommand('insertText', false, prompt). NEVER use the type action for a long prompt (it froze the page for 4+ minutes). Never put a newline in the prompt. Compare the box innerText (NFC, trimmed) with the expected string before submitting.
+   - Leave 40-60 s between submits. References can drop after a submit: re-add them.
+   - A tile failing at once with "hoạt động bất thường" is refunded: click its "Thử lại" right away in this same session, at most once per clip.
+5. When each clip finishes: open it in the editor (identify it by its prompt text in body.innerText) and open the download menu. Take the HIGHEST quality that costs no extra credits and needs no plan upgrade ("Nâng cấp"): {CHAT_LUONG}. Write down the price of anything better that is not free. If a normal download gives no file in {DOWNLOADS} within 20 s, use the blob + clipboard route.
+6. Before saving the first clip: {CHUAN_BI}
+7. Save each clip as soon as it is downloaded: move it from {DOWNLOADS} to {OUT} named exactly {TEN}. Then check it: ffprobe (duration, size) and a 2 fps contact sheet (ffmpeg fps=2,scale=240:-1,tile=4x4, saved in %TEMP%). Look for: {KIEM}; and a hard cut inside the clip (ffmpeg select='gt(scene,0.08)', then look at the frames around each hit: 0.25 missed a real cut on 01/12). Do NOT regenerate a bad clip: just note it.
+8. Close your tab. Print: each saved file path with duration and resolution, download quality used, credits spent and refunded, the price of better quality if not free, and anything odd per clip.

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "phong-studio",
+  "owner": { "name": "qanh140303-design" },
+  "description": "Phòng studio: đội agent làm video sản phẩm (Gọn) và video KOL, cài được trên máy mới.",
+  "plugins": [
+    {
+      "name": "phong-studio",
+      "source": "./plugins/phong-studio",
+      "description": "Phòng agent làm video: nghiên cứu, nội dung, biên kịch, kiểm duyệt, sản xuất hình, dựng, đăng bài; có bảng việc, giờ xong dự kiến và 4 cổng duyệt.",
+      "category": "productivity",
+      "tags": ["video", "ugc", "kol", "vietnamese"]
+    }
+  ]
+}

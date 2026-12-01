@@ -1,0 +1,10 @@
+{
+  "name": "phong-studio",
+  "displayName": "Phòng studio",
+  "version": "0.1.0",
+  "description": "Phòng agent làm video UGC sản phẩm (Gọn) và video KOL: bảng việc, giờ xong dự kiến, 4 cổng duyệt, gói đăng bài. Lệnh /phong, /video, /kol, /phong-setup.",
+  "author": { "name": "qanh140303-design" },
+  "homepage": "https://github.com/qanh140303-design/phong-studio",
+  "repository": "https://github.com/qanh140303-design/phong-studio",
+  "keywords": ["video", "ugc", "kol", "hyperframes", "flow", "higgsfield", "vietnamese"]
+}

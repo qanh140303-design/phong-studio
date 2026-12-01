@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi" data-composition-variables='[
+  {"id":"hookLead","type":"string","label":"Hook lead word","default":"DỪNG LẠI"},
+  {"id":"hookLine","type":"string","label":"Hook line","default":"Mắc lỗi này thì phí tiền"}
+]'>
+  <head><meta charset="UTF-8" /></head>
+  <body>
+    <template>
+      <style>
+        #ugc-hook { position: absolute; inset: 0; background: var(--ink, #1E1E1E); overflow: hidden; }
+        #ugc-hook .box { position: absolute; left: var(--safe-l, 70px); right: var(--safe-r, 150px); top: calc(var(--chip-t, 292px) + 90px); bottom: var(--scene-b, 760px); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 36px; }
+        #ugc-hook .lead { font-size: 200px; line-height: 1.1; letter-spacing: -0.02em; color: var(--accent, #E02B2B); font-weight: 800; }
+        #ugc-hook .line { font-size: 88px; line-height: 1.32; font-weight: 800; text-wrap: balance; }
+      </style>
+      <div id="ugc-hook" data-composition-id="ugc-hook" data-width="1080" data-height="1920">
+        <div class="box">
+          <div class="lead" id="ugc-hook-lead" data-var-text="hookLead">DỪNG LẠI</div>
+          <div class="line" id="ugc-hook-line" data-var-text="hookLine">Mắc lỗi này thì phí tiền</div>
+        </div>
+      </div>
+      <script>
+        // Frame 1 shows the hook: the lead word is already on screen at t=0 (starts at scale 1.1, no fade from black).
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#ugc-hook-lead", { scale: 1.1 }, { scale: 1, duration: 0.35, ease: "power2.out" }, 0);
+        tl.fromTo("#ugc-hook-line", { y: 50, opacity: 0, scale: 0.9 }, { y: 0, opacity: 1, scale: 1, duration: 0.32, ease: "back.out(2)" }, 0.25);
+        window.__timelines["ugc-hook"] = tl;
+      </script>
+    </template>
+  </body>
+</html>

@@ -1,0 +1,218 @@
+{
+ "_ghi_chu": "Sản phẩm MẪU: các giá trị miến gà của studio (02/12/2026), chuyển ra khỏi code. Copy thành san-pham/<slug>/san-pham.json cho sản phẩm mới và thay hết. Ảnh trong ref/ và kho-xen/ không đi kèm plugin: đặt ảnh thật của hãng vào đúng đường dẫn. kich-ban.json của mỗi lần chạy KOL trỏ tới đây bằng \"san_pham_slug\".",
+ "slug": "_vi-du-mien-ga",
+ "ten": "Miến Gà sấy thăng hoa (hộp vuông 85 g) · ví dụ",
+ "vat_pham_en": "the square Miến Gà paper bowl",
+ "san_pham_en": "The square paper bowl and its lid keep the exact shape, dark-brown and gold colours and printed label of the product reference (gold \"Miến Gà\" script, small CF logo); never invent new text on it.",
+ "trang_thai": {
+  "_ghi_chu": "Trạng thái câu chuyện của sản phẩm, theo thứ tự (phần tử đầu = không có sản phẩm trong khung). Một cảnh không bao giờ quay lại trạng thái trước (trang_thai.py kiem_truoc).",
+  "thu_tu": [
+   "khong",
+   "dong",
+   "mo_kho",
+   "dang_rot",
+   "cho",
+   "chin"
+  ],
+  "en": {
+   "khong": "There is NO bowl, no box, no packet and no food anywhere in the frame.",
+   "dong": "The square Miến Gà paper bowl is closed, its lid sealed on, label facing the camera.",
+   "mo_kho": "The square Miến Gà bowl is open and still dry: a white nest of dry glass noodles with the pale golden freeze-dried block (shredded chicken, mushroom, bamboo shoot, green onion) on top; no water, no steam, no broth.",
+   "dang_rot": "The square Miến Gà bowl is open with the dry noodle nest and the freeze-dried block inside; boiling water is just starting to pour into it from the kettle.",
+   "cho": "The square Miến Gà bowl has hot water in it and its lid is pressed back on; a thin wisp of steam at the lid edge; the food inside is not visible.",
+   "chin": "The square Miến Gà bowl is open and full of hot clear golden broth with soft glass noodles, shredded chicken, mushrooms, bamboo shoots and green onion; steam rising."
+  },
+  "vi": {
+   "khong": "không có hộp/bát/đồ ăn",
+   "dong": "hộp đóng nắp",
+   "mo_kho": "hộp mở, còn khô, chưa có nước",
+   "dang_rot": "đang rót nước sôi vào hộp",
+   "cho": "đã rót nước, nắp đậy lại, đang chờ",
+   "chin": "bát miến chín nóng, có nước dùng"
+  }
+ },
+ "ref": {
+  "sheet": "san-pham/_vi-du-mien-ga/ref/san-pham-sheet.jpg",
+  "theo_trang_thai": {
+   "chin": "san-pham/_vi-du-mien-ga/ref/hop-da-pha.jpg"
+  }
+ },
+ "kiem_en": {
+  "_ghi_chu": "Câu kiểm tra riêng của sản phẩm cho lo.py (anh_them, clip), qa/soat_khung.py (mo_ta_ref, nhan, trang_thai_hoi, luat_anh) và qa/giam_khao.py (luat, cat_xen, giam_khao_q7).",
+  "anh_them": "the bowl and label match the product reference",
+  "clip": "the bowl follows the story (no bowl before the story allows it, a peeled lid never closes again); she does not eat; the label is not garbled",
+  "mo_ta_ref": "square Miến Gà paper bowl, label and contents",
+  "nhan": "the bowl keeps the real shape and label (gold 'Miến Gà' script, CF logo, the chef photo printed only on the lid); no garbled or invented text.",
+  "trang_thai_hoi": "does the bowl's state match its product-at-the-start line exactly (closed / open dry / water / finished)?",
+  "luat_anh": "she never eats on camera",
+  "luat": [
+   "She must never eat or taste the food on camera."
+  ],
+  "cat_xen": "short real-food cutaways (close-ups of a real bowl, no person)",
+  "giam_khao_q7": "the square dark-brown and gold 'Miến Gà' paper bowl keeps its shape and label; no morphing letters."
+ },
+ "kho_xen": {
+  "_ghi_chu": "Thư viện cảnh xen thật (hau-ky/dung_food.py): flow/clips/that-*.mp4, ref-that/*.jpg, sfx/*.mp3 trong thu_muc. cat = các cảnh xen neo theo chữ, theo thứ tự chồng hình; BROLL=kho,rot chọn bớt.",
+  "thu_muc": "san-pham/_vi-du-mien-ga/kho-xen",
+  "broll_mac_dinh": "kho,rot,cho,nong",
+  "cat": [
+   {
+    "ten": "kho",
+    "canh": 2,
+    "tu": "khô",
+    "kieu": "still",
+    "file": "ref-that/drive-1-mieng-say-nap.jpg",
+    "zoom": [
+     1.0,
+     1.12
+    ],
+    "bat_dau": -0.05,
+    "dai": 1.25,
+    "toi_da_het_canh": 0.15,
+    "sfx": [
+     {
+      "file": "dua-go-bat.mp3",
+      "tai": 0.2,
+      "g": 0.35,
+      "dai": 0.8
+     }
+    ]
+   },
+   {
+    "ten": "c3full",
+    "canh": 3,
+    "ca_canh": true,
+    "doan": [
+     {
+      "kieu": "clip",
+      "file": "flow/clips/that-1.mp4",
+      "src": 0.3,
+      "phan": [
+       0,
+       0.55
+      ]
+     },
+     {
+      "kieu": "clip",
+      "file": "flow/clips/that-2.mp4",
+      "src": 0.3,
+      "phan": [
+       0.55,
+       1
+      ],
+      "som": 0.06
+     }
+    ],
+    "sfx": [
+     {
+      "file": "rot-nuoc-soi.mp3",
+      "tai": 0.2,
+      "g": 0.4,
+      "dai_phan": 0.55
+     },
+     {
+      "file": "boc-nap.mp3",
+      "tai_phan": 0.55,
+      "tai": -0.2,
+      "g": 0.35,
+      "dai": 0.8
+     }
+    ]
+   },
+   {
+    "ten": "rot",
+    "canh": 3,
+    "tu": "nước",
+    "kieu": "clip",
+    "file": "flow/clips/that-1.mp4",
+    "src": 0.3,
+    "bat_dau": -0.1,
+    "dai": 1.9,
+    "sfx": [
+     {
+      "file": "rot-nuoc-soi.mp3",
+      "tai": -0.1,
+      "g": 0.4,
+      "dai": 1.8
+     },
+     {
+      "file": "sui-bot.mp3",
+      "tai": 0.3,
+      "g": 0.3,
+      "dai": 1.3
+     }
+    ]
+   },
+   {
+    "ten": "day",
+    "luon": true,
+    "canh": 3,
+    "tu": "đậy",
+    "sfx": [
+     {
+      "file": "boc-nap.mp3",
+      "tai": 0,
+      "g": 0.35,
+      "dai": 0.8
+     }
+    ]
+   },
+   {
+    "ten": "cho",
+    "canh": 3,
+    "tu": "chờ",
+    "kieu": "clip",
+    "file": "flow/clips/that-2.mp4",
+    "src": 0.3,
+    "bat_dau": -0.05,
+    "het_canh": 0.1
+   },
+   {
+    "ten": "nong",
+    "canh": 4,
+    "tu": "nóng",
+    "kieu": "clip",
+    "file": "flow/clips/that-4.mp4",
+    "src": 0.3,
+    "bat_dau": -0.15,
+    "den_tu": [
+     "này",
+     "rồi"
+    ],
+    "den_tai": 0.2,
+    "dai": 1.2,
+    "toi_thieu": 1.1,
+    "sfx": [
+     {
+      "file": "dua-go-bat.mp3",
+      "tai": -0.15,
+      "g": 0.3,
+      "dai": 0.7
+     },
+     {
+      "file": "nho-giot.mp3",
+      "tai": 0.2,
+      "g": 0.3,
+      "dai": 1.2
+     }
+    ]
+   }
+  ]
+ },
+ "bam_gio": {
+  "_ghi_chu": "Đồng hồ bấm giờ (hau-ky/dong_ho.py bamgio): [cảnh, chữ] bắt đầu, đậy nắp, dừng; giay = số giây lúc dừng.",
+  "bat": [
+   1,
+   "bấm"
+  ],
+  "nap": [
+   3,
+   "nắp"
+  ],
+  "dung": [
+   4,
+   "xong"
+  ],
+  "giay": 330
+ }
+}

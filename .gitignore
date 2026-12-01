@@ -1,0 +1,9 @@
+# Local build links to the owner's skill library (junctions), never published
+.claude/
+# Python / Node caches
+__pycache__/
+*.pyc
+node_modules/
+# Workspace data, never in the plugin repo
+.phong/
+*.tgz

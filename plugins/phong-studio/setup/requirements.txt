@@ -1,0 +1,12 @@
+# phong-studio Python packages.
+# Install:  python -m pip install -r requirements.txt
+# Windows: always "python -m pip" (App Control can block pip.exe and other pip-installed .exe tools).
+numpy
+opencv-python-headless
+Pillow
+requests
+curl_cffi
+PyYAML
+# yt-dlp also comes from winget; this copy makes "python -m yt_dlp" work where the .exe is blocked
+yt-dlp
+higgsfield-client @ git+https://github.com/higgsfield-ai/higgsfield-client.git

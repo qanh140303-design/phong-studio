@@ -1,0 +1,16 @@
+{
+  "description": "Phòng studio: khi mở phiên, kiểm tra nhanh môi trường và tóm tắt bảng (không dùng mạng, im lặng ngoài workspace)",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\" || python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/session_start.py\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

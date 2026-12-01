@@ -1,0 +1,41 @@
+# Gọn: the product UGC flow, stage by stage
+
+Adapted from the studio's `workflow/GON-SPEC.md` (25/10/2026) for the room. One research on one platform, one teardown, one idea, one master video, then one edit per platform the owner picks. Product folder: `san-pham/<slug>/` (exact layout in `${CLAUDE_PLUGIN_ROOT}/scripts/WORKSPACE.md`). `board.py plan --mode gon` queues the core stages; add `voice`, `master`, `trend`, `caption`, `fix`, `hooks` and `variants` jobs with `board.py add --slug <slug> --stage <stage> [--platforms …] [--agent …] [--after …]` when they apply. Stage names are exactly those of `eta.py stages`.
+
+| Stage | Agent · model | Reads | Writes | Reports |
+|---|---|---|---|---|
+| `research` | `nghien-cuu` × 2 lanes at once · sonnet: product facts (skipped when they exist) ‖ the scrape of the ONE platform (Meta Ad Library pass first on FB/IG/TH unless the owner sent 3 posts; reused from the category when fresh). No review: each ends with its self-check | brief, maker's page, `_nganh-hang/<niche>/` | `nghien-cuu/product-facts.md`, `nghien-cuu/photos/`, `nghien-cuu/data/`, `nghien-cuu/raw/`, `nghien-cuu/meta-ad-library.md` (Meta); `nghien-cuu/<platform>/competitor-sheet.md`, `top3/<ID>/` (post.md, transcript.txt, first-3-s frames at 2 fps) | product (price, offer + expiry, regulated flag, link), top 3, ads found, sheet path, gaps |
+| `teardown` | `noi-dung` · opus | sheet, every `top3/` folder, facts, viral norms, voice sample | `noi-dung/teardown.md` (4-part breakdown × 3, one framework, hook scorecard), `noi-dung/options.md` (A/B/C + recommended pick); with a niche also `_nganh-hang/<niche>/framework.md` | options, recommended + why |
+| **Cổng 1** | | | | |
+| `script` | `bien-kich` · opus | the picked option, teardown, facts, `giong-doc.md` | `kich-ban/script.md` (single source of words), `kich-ban/production-bible.md`, `kich-ban/moodboard/vibe.md`; the quote (full / cheaper / free, music line, optional UGC preset). Generates nothing | script path, hook, length, quote |
+| `review` | `kiem-duyet` · sonnet (round 1 of 2) | script.md, brief, facts | `qa/review-script.md`: one fix list (compliance with House rules overriding FTC defaults, humanizer, loi-noi-viet, `kiem-tra-noi-dung.py`, every claim against the facts) | findings by severity |
+| `script` (fixes; `--note "sửa theo danh sách"`) | `bien-kich` · sonnet | the fix list | script.md updated (change log) | fixed / open |
+| **Cổng 2** | | | | |
+| `assets` | `san-xuat-hinh` · sonnet, within the cap; balance check first | production bible, real photos | `kich-ban/keyframes/`, `kich-ban/clips/`, take log; the music track for this product (new: generated and saved in `kho-nhac/<track>/` with `licence.md` + a row in `kho-nhac/da-dung.csv`; or the old track the owner approved); the UGC-preset ad only when approved | credits spent, balance before/after |
+| `voice` then `master` | `bien-kich` (`voice`: long inputs, 2 takes per block, cut at natural pauses; can run beside `assets`) then `dung` (`master`: the rough cut built once in HyperFrames from `template-ugc`; `board.py add --stage master --agent dung`) · sonnet | script.md, assets, the approved track | `kich-ban/voice/vo-NN.wav`, `kich-ban/hf/`, `kich-ban/stems/`, `kich-ban/rough-cut.mp4`, `kich-ban/edit-package.md` | rough cut path and length, stem check, credits |
+| **Cổng 3** | | | | |
+| `trend` (per unscraped platform) | `nghien-cuu` · sonnet | trend references, viral norms, fresh `_nganh-hang/<niche>/reach-<platform>.md` | `dung/<platform>/reach-check.md` ("chưa kiểm chứng" marks), niche file updated | hashtags, posting times |
+| `caption` (per platform) | `noi-dung` · sonnet | script.md §5, platform caption rules, reach signals | `dung/<platform>/caption.md` (fenced block under "Caption"), `dung/<platform>/tips.md` (the 11 headers) | counts PASS |
+| `edit` (per platform) | `dung` · opus for the first platform's full edit (continues a copy of `kich-ban/hf/`), sonnet for the cuts of the others (copy of the first platform's `hf/`) | edit package, script.md, rough cut, caption.md | `dung/<platform>/hf/`, `final/<platform>.mp4` (+ `-khong-nhac` for TikTok and Instagram), `stems/voice.wav`, `stems/music.wav`, `edit-log.md`; ends at `qa-tu-dong.sh <platform> <slug>` exit 0 | renders, stem check, QA |
+| `final-check` (per platform) | `kiem-duyet` · sonnet (round 2 of 2) | the render, stems, caption, script.md | `qa/final-<platform>.md`: runs `qa-tu-dong.sh` first, then only what a script can't judge (frame grid, voice, on-screen spelling); one fix list | pass / fix list |
+| `fix` (per platform) | `dung` · sonnet, one pass | the fix list | re-render, `qa-tu-dong.sh` again (machine checks only) | done |
+| (end of the last `edit` or `fix` job) | `dung` · haiku | final renders | `results/<platform>/<code> <label> (<stamp>)/`: posting mp4s, `xem VS Code/` copies, Instagram cover | folder |
+| `posting` (per platform) | `dang-bai` · sonnet | caption.md, tips.md, reach check | `1 caption …txt`, `2 tips-trick …txt`, tracker row, phone page; Cổng 4; Buffer or manual | links, schedule |
+| `hooks` → `review` → `voice` → `variants` (per platform) → `final-check` → `posting` (after the first platform's delivery, when asked) | `noi-dung` (N hooks from the scorecard) → `kiem-duyet` (hook review) → `bien-kich` (script.md "## Variants", one long-input voice call, ≤ 250 ElevenLabs characters per hook, no credits) → `dung` per variant (only the hook changes) → `kiem-duyet` → `dang-bai` | | `results/<platform>/<code> <label> V<n> (<stamp>)/`, own tracker row (hook_id V<n>) | |
+
+## The rough cut (platform-neutral)
+9:16, 1080×1920, 30 fps, 25–35 s, H.264 + AAC; every text inside TikTok's load-bearing box (x 70–930, y 290–1420), the hook block, CTA, offer and warning card above y 1260 and left of x 780 below y 840; no platform chips; the voice, captions and on-screen text from script.md exactly; audible licensed music by the music rule; built as a HyperFrames project in `kich-ban/hf/`, which the first platform's edit continues. Checked with `kiem-tra-video.sh <rough-cut.mp4> tiktok --stems …`: length, safe box and stem check must pass.
+
+## Results layout (owner, 25/10/2026)
+`results/<platform>/<fb|ig|tt|th> <label> (<DD-MM-YYYY HHhMM>)/`, with `<stamp>` the same `DD-MM-YYYY HHhMM`:
+- `1 caption <platform> <stamp>.txt`: ONLY the text pasted into the post box (Threads: the main post);
+- `2 tips-trick <platform> <stamp>.txt` under the 11 headers (see `dang-bai`);
+- `<platform> <stamp>.mp4` (AAC, for posting); TikTok and Instagram also `<platform>-khong-nhac <stamp>.mp4`; Instagram also `instagram-bia <stamp>.jpg`;
+- `xem VS Code/<name> (xem VS Code).mp4`: the same video stream with MP3 audio (`ffmpeg -c:v copy -c:a libmp3lame -q:a 2`), because VS Code can't play AAC.
+Plus one row per delivery in `results/creative-tracker/<platform>.csv`; the owner adds the 24-hour and 7-day numbers.
+
+## Workflow-script route (optional)
+The studio ran Gọn as one Workflow-tool script; the port is `${CLAUDE_PLUGIN_ROOT}/scripts/pipeline/video-pipeline.js` (one stage per run; tests in `tests/test-video-pipeline.mjs`). It calls the room's agents as `phong-studio:<name>` and reads the skills and references named above. Run it with the Workflow tool, `args` as an object with `home` (the workspace, absolute) and `plugin` (the plugin root, absolute) plus the stage args; its stages map to the table above (its `master` stage goes to `san-xuat-hinh`, delivery to `dang-bai`). Rules for this route: never SendMessage an agent inside the run; start `scripts/machine/watchdog.sh` after each launch and, on a STALL, stop the run and re-run it with `resumeFromRunId`; keep the board in step (`board.py start` / `finish` per stage). Use either this route or direct dispatch for a product, not both at once.
+
+## Image posts (carousel)
+For an image post instead of a video: `nghien-cuu` (facts + fast Meta pass), `noi-dung` (`carousel-copy-vn`: 3 concepts first, the owner picks one; then `slides.md`), `kiem-duyet` review, Cổng 2 for any background plates, `san-xuat-hinh` (cut-outs and plates), `dung` (slide render at 2× and QA), `dang-bai`. Each product gets its own look; key content inside the central 1080×1080 for the Meta 1:1 crop. Details in `noi-dung` references `carousel-copy-vn.md`.

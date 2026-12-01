@@ -1,0 +1,73 @@
+{
+ "_ghi_chu": "Nhân vật MẪU (hư cấu, không có ảnh thật). Copy thư mục này thành kol/<tên>/ rồi thay ảnh và mô tả. Đường dẫn trong file tính từ thư mục workspace. Các script đọc: chan_dung (ảnh chân dung cho chấm mặt), anchor_en/mat_en/giong_en (prompt Flow), phong_en/phong_dem/am_nen_en (phòng trong hồ sơ), tay_en (cảnh chỉ thấy tay), giong_sua (giọng ElevenLabs chèn câu bị nuốt).",
+ "ten": "Lan",
+ "mo_ta": "Cô gái 22 tuổi (nhân vật AI hư cấu, ví dụ), tóc đen dài, váy liền màu xanh nhạt.",
+ "mo_ta_en": "an AI-generated 22-year-old Vietnamese woman",
+ "tuoi_en": "a 22-year-old adult",
+ "nguoi_en": "young woman",
+ "chan_dung": "kol/_vi-du/ho-so/chan-dung.png",
+ "flow": {
+  "nhan_vat": "không có nhân vật lưu trong Flow: tải lên kol/_vi-du/ho-so/chan-dung.png làm tham chiếu",
+  "anh_goc": "kol/_vi-du/ho-so/chan-dung.png",
+  "model_video": "Omni 1.2 Flash",
+  "ti_le": "9:16",
+  "credit_moi_clip": 24,
+  "giay_moi_clip": 8
+ },
+ "anchor_en": "The same young woman Lan as in the reference images, a 22-year-old Vietnamese adult: exactly her face, long straight black hair, a light-blue short-sleeve dress, natural light make-up.",
+ "mat_en": "The same young woman Lan as in the face reference images, a 22-year-old Vietnamese adult: exactly her face, eyes, nose, lips and jawline, long straight black hair.",
+ "tay_en": "The hands and sleeves belong to the same young woman Lan, a 22-year-old Vietnamese adult: slim natural hands with five fingers each, short nude nails, light-blue sleeves.",
+ "giong_en": "She speaks Vietnamese with a natural Northern accent, young, warm and bright, at a brisk lively pace with every syllable crisp and clearly articulated. Audio: only her voice and soft kitchen ambience, no music. Realistic smartphone video, natural skin texture. No subtitles, no on-screen text, no other people, no children.",
+ "san_pham_en": "",
+ "giong_sua": {
+  "elevenlabs_voice_id": "THAY_BANG_ID_GIONG_ELEVENLABS",
+  "ten": "giọng thư viện ElevenLabs gần giọng nhân vật"
+ },
+ "trang_phuc_en": [
+  "signature: a light-blue short-sleeve cotton dress",
+  "at home: a cream knit cardigan over a plain white tee",
+  "going out: a beige trench coat over a white shirt"
+ ],
+ "ho_so": {
+  "mat_360": {
+   "A1": "chính diện",
+   "A2": "nghiêng 3/4 trái",
+   "A3": "nghiêng 3/4 phải",
+   "A7": "cúi xuống",
+   "A8": "ngẩng lên",
+   "thu_muc": "kol/_vi-du/ho-so/mat-360"
+  },
+  "nha": {
+   "R1": "phòng khách ban ngày",
+   "R2": "phòng khách ban đêm, mưa",
+   "R3": "bếp ban ngày",
+   "R4": "bếp ban đêm",
+   "R5": "phòng ngủ ban đêm",
+   "R6": "phòng ngủ ban ngày",
+   "thu_muc": "kol/_vi-du/ho-so/nha"
+  }
+ },
+ "phong_en": {
+  "R1": "her living room by day: a big window, a soft beige sofa, a low wooden coffee table",
+  "R2": "her living room at night in the rain: rain on the dark window, the soft beige sofa, a warm floor lamp",
+  "R3": "her white kitchen by day: a white marble-top island, white cabinets, daylight from the window",
+  "R4": "her white kitchen at night: the white marble-top island, warm under-cabinet lights, a dark window",
+  "R5": "her bedroom at night: a soft white bed, a wooden nightstand with a glowing bedside lamp",
+  "R6": "her bedroom by day: a soft white bed, a wooden nightstand, daylight"
+ },
+ "phong_dem": [
+  "R2",
+  "R4",
+  "R5"
+ ],
+ "am_nen_en": {
+  "R3": "soft kitchen ambience",
+  "R4": "soft kitchen ambience",
+  "R2": "soft rain on the window"
+ },
+ "nhac": [],
+ "luu_y": [
+  "Luôn ghi 22-year-old adult trong prompt tiếng Anh.",
+  "Nhân vật không xưng đã dùng sản phẩm, không ăn thử trên hình (quy-tac-nha)."
+ ]
+}
