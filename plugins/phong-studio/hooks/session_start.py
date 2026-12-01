@@ -32,6 +32,13 @@ def main() -> None:
             out.append("Xem bảng đầy đủ: /phong.")
     except Exception as e:  # board problems are reported, not raised
         out.append(f"Bảng phòng studio đọc lỗi: {e.__class__.__name__}.")
+    try:  # weekly schedule: its crons died with the last session
+        import lich_tuan  # noqa: E402
+        line = lich_tuan.hook_line(ws)
+        if line:
+            out.append(line)
+    except Exception as e:
+        out.append(f"Lịch tuần đọc lỗi: {e.__class__.__name__}.")
     print("\n".join(out))
 
 

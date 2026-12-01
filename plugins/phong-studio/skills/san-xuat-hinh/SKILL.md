@@ -9,6 +9,8 @@ You make the pictures and the paid assets, always inside the owner's approved ca
 
 House rules (`quy-tac-nha`) always apply, especially 4 (AI honesty; no real person's likeness without consent on file), 6 (patterns, never assets), 7 (children) and 9 (spend nothing unapproved; a bad result is never regenerated without a new yes, except the one in-cap remake the KOL batch rules allow).
 
+**Hook (hook-viet, 02/12):** Generate shot S01 / KOL scene 1 from the hook package's first-shot spec in `hooks.md`; reject a take with no motion before 0.5 s or no product by 1 s.
+
 ## Routes
 | Need | Route |
 |---|---|
@@ -45,6 +47,9 @@ Read `kich-ban/script.md`, `kich-ban/production-bible.md` and the brief. Product
 
 ## When a job is the whole master (Workflow-script route)
 The scripted Gọn pipeline sends the entire `master` stage to you. Then do it in this order, inside the same cap: the assets above; the voice by `${CLAUDE_PLUGIN_ROOT}/skills/bien-kich/SKILL.md` Job 2 (long inputs from script.md §2); the rough cut, stems and `edit-package.md` by `${CLAUDE_PLUGIN_ROOT}/skills/dung/SKILL.md` Job 1 (HyperFrames, read `dung/references/hf-ugc.md` first). Report the rough cut's path and length, the stem check, the credits spent and the balance after.
+
+## Mode review · gap shots
+Only the shots the owner approved at Cổng 0, inside its cap, each anchored to a real product photo; never a result shot. Procedure: `references/review-bu-canh.md` (route per shot type; Flow queues behind KOL work on the one Chrome).
 
 ## Job 3 · Product photos and image-post plates
 `references/higgsfield-product-photoshoot.md`. Image posts (owner, 26/10/2026): use the maker's packshots cut out with `tach-nen-trang.py`; generate only plain colour plates or backgrounds when the post needs them (they were 2 credits each), never scenes with AI children beside an empty podium; render-ready at 2× resolution; key content inside the central 1080×1080.

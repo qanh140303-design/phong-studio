@@ -2,6 +2,9 @@
 
 At every gate: post the summary, one PushNotification, `board.py gate <ID> <n>`, wait. When the owner answers: write the decision and its time in the brief, `board.py gate <ID> --pass --answer "…"`, then `board.py next --start` and dispatch. A decision recorded in the brief is never asked again in a resumed session.
 
+## Cổng 0 · Tài nguyên (mode review only)
+The resource checklist at intake, then the gaps with four options (Tôi quay thêm / Dựng bằng Flow / Dựng bằng Higgsfield / Làm với cái đang có) and credit estimates per missing shot; never auto-picked; reminders by `tai_nguyen.py nhac`. Full procedure: `review.md`.
+
 ## After research (no gate)
 When `research` reports, post a short message: the product (price, offer and expiry, regulated flag, link or "[LINK] missing", anything that needs the owner); the top 3 as a table (ID · account · format · metrics · why it made the top 3, "the owner's pick" for owner posts · link); on a Meta platform the number of ads and the path of `meta-ad-library.md` (or "skipped: the owner sent the posts"); the sheet path. Settle the voice sample, then dispatch `teardown` in the same turn. With fewer than 3 usable posts, say so and go on unless there are none.
 

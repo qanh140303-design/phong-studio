@@ -1,0 +1,6 @@
+{
+ "note": "Flow watermark maps for xoa_wm.py. PNG = 16-bit BGRA: BGR = mark colour, A = opacity (0..65535 = 0..1). x, y = top-left of the PNG in a 720x1280 frame. Estimated 02/12/2026 by regressing observed corner pixels against a smooth background fit over 76 studio Flow clips (sao: 385 smooth-background frames, ai: 234 frames from the 6 clips that carry the pill).",
+ "ref": [720, 1280],
+ "sao": {"file": "flow-sao.png", "x": 568, "y": 1128, "alpha_max": 0.2932},
+ "ai": {"file": "flow-ai.png", "x": 636, "y": 1213, "alpha_max": 0.4959}
+}

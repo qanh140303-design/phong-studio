@@ -177,13 +177,21 @@ def check(ws_dir: str | None = None) -> dict:
     items.append(_item("workspace", "buffer", bool(cfg.get("buffer_connected")),
                        "đã nối Buffer" if cfg.get("buffer_connected") else "chưa nối (tuỳ chọn)", "", required=False))
 
+    # optional: LaMa engine for xoa_wm.py (cleaner "AI" pill removal); the default unblend path needs nothing extra
+    lama = ws / ".phong" / "venv-lama"
+    lama_py = lama / ("Scripts/python.exe" if IS_WIN else "bin/python")
+    lama_pt = lama / "torch" / "hub" / "checkpoints" / "big-lama.pt"
+    items.append(_item("tuy_chon", "lama (xoa_wm)", lama_py.is_file() and lama_pt.is_file(),
+                       str(lama) if lama_py.is_file() else "chưa cài (tuỳ chọn)",
+                       "setup.ps1 -Lama -Workspace <workspace>", required=False))
+
     missing = [i for i in items if not i["ok"] and i["required"]]
     return {"workspace": str(ws), "plugin": str(PLUGIN_ROOT), "ok": not missing,
             "missing": [f"{i['group']}:{i['name']}" for i in missing], "items": items}
 
 
 GROUP_VI = {"tools": "Công cụ", "python": "Gói Python", "hyperframes": "HyperFrames", "models": "Mô hình mặt",
-            "keys": "Khoá (chỉ kiểm tra có/không)", "workspace": "Workspace"}
+            "keys": "Khoá (chỉ kiểm tra có/không)", "workspace": "Workspace", "tuy_chon": "Tuỳ chọn"}
 
 
 def report(res: dict) -> str:

@@ -24,6 +24,9 @@
 - One run folder per product: `kol/<nv>/<slug>/`. Product facts are shared with Gọn in `san-pham/<slug>/nghien-cuu/`.
 - Character rules in `kol/<nv>/nhan-vat.md` apply (some characters have the script auto-approved, raw cut first, no caption): read it before planning the gates.
 
+## Review: `/review <link or product name> [platform …]`
+The intake is in `review.md`: the resource checklist goes out first (`tai_nguyen.py yeu-cau --kieu checklist --ghi`), then the brief, then the board (`plan --mode review`, `gate <slug>-audit 0`). No scrape platform, sample posts or teardown in this mode.
+
 ## When the owner sends several products
 Queue them all; at most 2 are in flight. Research and voice files are reused while the cache is warm. Tell the owner the order and the ETA of each.
 

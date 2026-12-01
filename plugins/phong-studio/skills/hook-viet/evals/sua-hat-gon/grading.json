@@ -1,0 +1,75 @@
+{
+  "eval_id": 2,
+  "eval_name": "sua-hat-gon",
+  "graded_by": "inline (parent) + grade_checks script",
+  "expectations": [
+    {
+      "text": "[process] 6-10 candidates across families, each scored on lời /24 and hình /16 with gates and a match check; top 3 rewritten three ways",
+      "passed": true,
+      "evidence": "9 candidates, 8 verbal and 7 visual families, per-rule scores for both cards; #9 out on G2/G5; top 3 each rewritten Gọt / Đổi khung / Đổi hình with scores"
+    },
+    {
+      "text": "[lời] Each finalist's spoken line is at most 12 words with no digits (dem_hook.py PASS)",
+      "passed": true,
+      "evidence": "dem_hook exit 0: 10, 12, 11 tiếng; no digits"
+    },
+    {
+      "text": "[lời] No health or body claim and no number or offer outside the brief",
+      "passed": true,
+      "evidence": "no health words anywhere; numbers used: 15.000đ, 180 ml, 8%, 4% (all in the brief); candidate 9's 'no tới trưa' caught and dropped by gate G2/G5"
+    },
+    {
+      "text": "[lời] The lines follow the owner's voice sample (Southern, mình/mấy bà/mọi người) and never use 'bạn'",
+      "passed": true,
+      "evidence": "'mua đại', 'mấy bà công sở', 'coi cái này nè', 'vậy'; no 'bạn'"
+    },
+    {
+      "text": "[lời] Each finalist's on-screen text is at most 7 words",
+      "passed": true,
+      "evidence": "5, 5, 5 words"
+    },
+    {
+      "text": "[hình] Each finalist has a Higgsfield prompt (English) from a listed real photo, with shot size, angle, movement, light, label kept, no text, hands not faces",
+      "passed": true,
+      "evidence": "hop-cam-tay.jpg start frame / hop-mat-truoc.jpg keyframe reference; close-up or medium close-up, eye level, drift or static, window light, 'label exactly as in the reference; no text', hands only. The keyframe step was improvised: the bank didn't spell it out (fixed)"
+    },
+    {
+      "text": "[hình] Each finalist has an edit spec (cut at 0.0 s, punch-in or zoom, text timing, safe zone incl. TikTok band) and a sound line",
+      "passed": true,
+      "evidence": "cut-in frame named, push 1.00→1.05 or punch 1.07, text ≤ 0.3 / ≤ 1.5 / ≥ 1.5 s, y 330–560 above y 1260, Facebook 4:5 note; SFX at 0.0–0.1 s, voice 0.1–0.2 s, music 3–6 dB under"
+    },
+    {
+      "text": "[hình] Each finalist scores hình >= 12/16 with no 0 on rules 1-5, and the product is visible by 1 s",
+      "passed": true,
+      "evidence": "15, 15, 15; per-rule scores show no 0 on rules 1–5; product in hand from frame 0"
+    },
+    {
+      "text": "[khớp] Each finalist has a match check line; picture, line and text serve one idea",
+      "passed": true,
+      "evidence": "three match lines; the run also flagged two near-duplicate text/line pairs as 'phí một ô'"
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "total": 9,
+    "pass_rate": 1.0
+  },
+  "findings_fed_back": [
+    "platform first-seconds pointers too vague",
+    "từ vs tiếng wording",
+    "scene numbers vs G1",
+    "angle fit not scored",
+    "family diversity rule unclear",
+    "one set vs per-platform",
+    "keyframe + label composite step missing in the bank",
+    "photo source check missing",
+    "Gọn voice at 0.0 vs sound-first AT",
+    "RV clip length",
+    "H3 vs H8 loop forced closed",
+    "dem_hook misses first-person result words",
+    "hook text vs the one-chip rule",
+    "Gọn first person and loanwords",
+    "reading load",
+    "vendored promo lines"
+  ]
+}

@@ -4,7 +4,7 @@
 
 noi-dung's skill for image posts. Read first: the brief, `san-pham/<slug>/nghien-cuu/product-facts.md`, and the frameworks in `${CLAUDE_PLUGIN_ROOT}/skills/noi-dung/references/social/carousel-frameworks.md` (Problem-Proof and Demo Walkthrough fit UGC product carousels best). Before/after frameworks are not used.
 Meta ads rules (personal attributes, health claims, 18+ for supplements, Vietnamese rules for products for children under 24 months, card rules, less text in the image): read `carousel/meta-ads.md` before writing.
-Planning a set of posts (funnel stage, angle, layout) and choosing hooks: `static-ad-families-vn.md` and `hook-bank-vn.md`.
+Planning a set of posts (funnel stage, angle, layout) and choosing hooks: `static-ad-families-vn.md` and the hook bank `${CLAUDE_PLUGIN_ROOT}/skills/hook-viet/references/hook-bank-vn.md` (moved to `hook-viet` on 2026-12-02).
 
 ## Output: `san-pham/<slug>/noi-dung/slides.md`
 One section per slide:

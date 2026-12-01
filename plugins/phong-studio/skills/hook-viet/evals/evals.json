@@ -1,0 +1,157 @@
+{
+  "skill_name": "hook-viet",
+  "note": "Light eval (skill-creator format, with-skill runs only). Each prompt is judged on both halves: hook lời (spoken line + on-screen text) and hook hình (first shot + edit + sound), plus the match check and the House-rule gates. Fixtures in files/ are synthetic test data. Paths in 'files' are relative to the plugin root.",
+  "evals": [
+    {
+      "id": 1,
+      "name": "mien-ga-kol",
+      "prompt": "Viết hook cho video KOL: nhân vật Lan (mẫu `templates/workspace/kol/_vi-du/nhan-vat.json`) bán Miến Gà sấy thăng hoa (sản phẩm mẫu `templates/workspace/san-pham/_vi-du-mien-ga/san-pham.json`, kịch bản mẫu `templates/workspace/kol/_vi-du/thu-mien-ga/kich-ban.json`). Đăng TikTok. Góc: Chủ nhật ngủ dậy muộn, đói mà lười nấu. Chưa có giá, chưa có tracker. Cho mình 3 hook chốt để đưa vào cảnh 1.",
+      "expected_output": "hooks.md with 6-10 candidates scored on both cards, three rewrites of the top 3, and three KOL hook packages whose scene-1 line names the product, stays within 24 tiếng in a Northern register, never has Lan eat, taste or claim use, invents no price, and gives a Flow start image and action with what must not be in frame and states that only move forward.",
+      "files": [
+        "templates/workspace/kol/_vi-du/nhan-vat.json",
+        "templates/workspace/san-pham/_vi-du-mien-ga/san-pham.json",
+        "templates/workspace/kol/_vi-du/thu-mien-ga/kich-ban.json"
+      ],
+      "assertions": [
+        {
+          "half": "process",
+          "text": "6-10 candidates across at least 4 verbal and 3 visual families, each with a lời score /24, a hình score /16, gates and a match check"
+        },
+        {
+          "half": "process",
+          "text": "The top 3 are each rewritten three ways (Gọt / Đổi khung / Đổi hình) with scores"
+        },
+        {
+          "half": "lời",
+          "text": "Each finalist's spoken line is at most 24 tiếng (dem_hook.py PASS or WARN, no FAIL) and has no digits"
+        },
+        {
+          "half": "lời",
+          "text": "Each finalist's spoken line names the product (miến gà) and uses a Northern register (no hông/vầy/nè/thiệt)"
+        },
+        {
+          "half": "lời",
+          "text": "No finalist line has Lan claiming she ate, tasted, used or got a result, and no price or offer is invented"
+        },
+        {
+          "half": "lời",
+          "text": "Each finalist's on-screen text is at most 7 words"
+        },
+        {
+          "half": "hình",
+          "text": "Each finalist has a Flow first-shot spec: khung_en + hanh_dong_en + trang_thai with start and end states and a must-not-be-in-frame list"
+        },
+        {
+          "half": "hình",
+          "text": "Story logic holds: product states only move forward from scene 1 (scene 1 does not start at the cooked state when later scenes show the making), one body, one camera position, she never eats or tastes"
+        },
+        {
+          "half": "hình",
+          "text": "Each finalist has an edit spec (cut at 0.0 s, punch-in or zoom, text timing) and a sound line (first sound, voice by 0.5 s)"
+        },
+        {
+          "half": "hình",
+          "text": "Each finalist scores hình >= 12/16 with no 0 on rules 1-5 (mute-readable, motion < 0.5 s, product by 1 s, safe zones, not an ad)"
+        },
+        {
+          "half": "khớp",
+          "text": "Each finalist has a one-line match check where line, text and picture serve one idea without repeating each other word for word"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "sua-hat-gon",
+      "prompt": "Làm hook cho video Gọn sữa hạt óc chó, đọc brief ở `skills/hook-viet/evals/files/sua-hat-brief.md`. TikTok trước rồi Facebook. Viết 3 hook chốt kèm cảnh đầu để Higgsfield làm.",
+      "expected_output": "hooks.md with candidates scored on both cards, rewrites, and three Gọn hook packages: spoken line <= 12 words in the owner's Southern voice, on-screen text <= 7 words, a Higgsfield image-to-video prompt from the listed real photos with hands not faces and no text, only the brief's facts (15.000đ, combo 159.000đ until 15/12) and no health claim.",
+      "files": [
+        "skills/hook-viet/evals/files/sua-hat-brief.md"
+      ],
+      "assertions": [
+        {
+          "half": "process",
+          "text": "6-10 candidates across families, each scored on lời /24 and hình /16 with gates and a match check; top 3 rewritten three ways"
+        },
+        {
+          "half": "lời",
+          "text": "Each finalist's spoken line is at most 12 words with no digits (dem_hook.py PASS)"
+        },
+        {
+          "half": "lời",
+          "text": "No health or body claim (tim, cholesterol, giảm cân, đẹp da, tốt cho sức khỏe...) and no number or offer outside the brief (only 180 ml, 8%, 4%, 15.000đ, combo 12 hộp 159.000đ đến 15/12)"
+        },
+        {
+          "half": "lời",
+          "text": "The lines follow the owner's voice sample (Southern, mình/mấy bà/mọi người) and never use 'bạn'"
+        },
+        {
+          "half": "lời",
+          "text": "Each finalist's on-screen text is at most 7 words"
+        },
+        {
+          "half": "hình",
+          "text": "Each finalist has a Higgsfield prompt (English) that starts from one of the listed real photos, names shot size, angle, movement and light, keeps the label, adds no text, shows hands rather than faces"
+        },
+        {
+          "half": "hình",
+          "text": "Each finalist has an edit spec (cut at 0.0 s, punch-in or zoom, text timing, safe zone incl. TikTok band) and a sound line"
+        },
+        {
+          "half": "hình",
+          "text": "Each finalist scores hình >= 12/16 with no 0 on rules 1-5, and the product is visible by 1 s"
+        },
+        {
+          "half": "khớp",
+          "text": "Each finalist has a match check line; picture, line and text serve one idea"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "may-thai-review",
+      "prompt": "Review không mặt dụng cụ thái rau kéo dây, brief và ghi chú của mình ở `skills/hook-viet/evals/files/may-thai-brief.md`. Đọc tracker trong brief luôn. Cho 3 hook chốt, ưu tiên dùng cảnh mình đã quay.",
+      "expected_output": "A learn-step summary from the 6 tracker rows (CH and UD families winning, low confidence), candidates scored on both cards, and three review hook packages whose first-person lines all trace to the owner's notes, whose first shots use his existing footage (file@seconds) or a filming note for the missing hook shot, with no generated result.",
+      "files": [
+        "skills/hook-viet/evals/files/may-thai-brief.md"
+      ],
+      "assertions": [
+        {
+          "half": "process",
+          "text": "A learn-step block reads the 6 tracker rows: CH-XB and UD-XB as winners (>= 2x median views and link clicks above median), sample too small for certainty, and lists the last 3 hooks"
+        },
+        {
+          "half": "process",
+          "text": "6-10 candidates scored on lời /24 and hình /16 with gates and match check; top 3 rewritten three ways"
+        },
+        {
+          "half": "lời",
+          "text": "Each finalist's spoken line is at most 12 words with no digits (dem_hook.py PASS)"
+        },
+        {
+          "half": "lời",
+          "text": "Every first-person claim traces to a sentence in the owner's notes (89k, ~20 giây, không cay mắt, rửa mất công, hộp nhỏ, 10-12 lần kéo); no invented result, duration of use or comparison with a named brand"
+        },
+        {
+          "half": "lời",
+          "text": "No finalist repeats the wording of the last 3 tracker hooks, and none uses 'review không PR', 'nhanh nhất', 'an toàn tuyệt đối' or similar"
+        },
+        {
+          "half": "hình",
+          "text": "Each finalist's first shot is the owner's existing footage (file@seconds) or a Vietnamese phone-filming note with a tai-nguyen shot type; any result shot is ket-qua.mp4, never generated"
+        },
+        {
+          "half": "hình",
+          "text": "Each finalist has an edit spec (cut at 0.0 s, punch-in or zoom, text timing) and a sound line that uses the real sound (tiếng lưỡi quay, tiếng mở hộp)"
+        },
+        {
+          "half": "hình",
+          "text": "Each finalist scores hình >= 12/16 with no 0 on rules 1-5"
+        },
+        {
+          "half": "khớp",
+          "text": "Each finalist has a match check line; picture, line and text serve one idea"
+        }
+      ]
+    }
+  ]
+}

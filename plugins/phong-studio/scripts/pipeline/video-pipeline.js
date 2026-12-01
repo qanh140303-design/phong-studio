@@ -553,7 +553,7 @@ const LOI_NOI_VIET = K('skills', 'loi-noi-viet', 'SKILL.md')
 const SKILL_HOME = {
   'scrapecreators-api': 'nghien-cuu', 'outlier-post-finder': 'nghien-cuu', 'transcript-intelligence': 'nghien-cuu',
   'ad-library-teardown': 'nghien-cuu', 'video-ad-analysis': 'nghien-cuu',
-  'creative-mechanics': 'noi-dung', 'hook-tactics': 'noi-dung', 'hook-voice-patterns': 'noi-dung', 'hook-writing': 'noi-dung',
+  'creative-mechanics': 'hook-viet', 'hook-tactics': 'hook-viet', 'hook-voice-patterns': 'hook-viet', 'hook-writing': 'hook-viet',
   'ugc-factory': 'bien-kich', 'video-spec-sheet': 'bien-kich', 'compliance-checker': 'kiem-duyet', 'hf-ugc': 'dung',
 }
 // skill(name) = <plugin>/skills/<agent>/references/<name>.md; ugc-factory keeps its folder in bien-kich (README.md), and its

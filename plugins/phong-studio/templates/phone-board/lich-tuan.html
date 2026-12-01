@@ -1,0 +1,230 @@
+<meta charset="utf-8">
+<title>Lịch tuần · mô phỏng</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-work: the owner's posting week, one look at the office page (templates/phone-board/phong-room.html)
+   IDEA a wall planner in the same office: 7 day columns of slot cards inside the gold-framed panel on the wooden board
+   COLOUR warm cream wall, cream panel, gold frame, brown board, navy for work in progress, green for scheduled/posted,
+          amber for errors, red ONLY where the owner must act (plan or video waiting for him)
+   TYPE Be Vietnam Pro 800 for day names, times and numbers, 400-600 text
+   LAYOUT laptop: header (week, waiting count, chips, week actions), the 7-day board, then the week note box;
+          phone (< 900px): a 7-day strip on top and one day's cards at a time; a tap opens the slot sheet */
+:root{color-scheme:light dark;--wall:light-dark(#efe8dc,#15120e);--panel:light-dark(#fbf8f2,#211c16);--frame:light-dark(#c9a96e,#8d7345);--wood:light-dark(#6e4a30,#5a3c27);--ink:light-dark(#2a2118,#f1e9dc);--mute:light-dark(#7d6f5f,#a8998a);--line:light-dark(#e3d8c5,#3a3128);--navy:light-dark(#1f3a68,#7d9fd8);--sky:light-dark(#dfe6f2,#26324a);--green:light-dark(#2f6b45,#79c294);--mint:light-dark(#e3efe6,#1f3326);--amber:light-dark(#a8570f,#e7a25a);--sand:light-dark(#f6e8d4,#3a2a18);--red:light-dark(#d1002a,#ff5c73);--blush:light-dark(#fbe3e7,#3d1820)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wall);color:var(--ink);font:15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(14px,2.6vw,28px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:end}
+.brand{font-size:13px;letter-spacing:.12em;color:var(--mute);font-weight:600}
+h1{font-weight:800;font-size:clamp(24px,3.6vw,34px);line-height:1.1;margin:4px 0 0}
+.wait{text-align:right;line-height:1}.wait b{display:block;font-weight:800;font-size:clamp(38px,6.4vw,64px);font-variant-numeric:tabular-nums;color:var(--mute)}.wait.on b{color:var(--red)}.wait span{font-size:13px;color:var(--mute);font-weight:600}
+.chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px}
+.chips span{display:inline-flex;align-items:center;gap:7px}
+.legend{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:5px;vertical-align:-1px}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.cb{font-weight:700;font-size:14px;min-height:40px;padding:6px 16px;border-radius:20px;border:0;background:var(--navy);color:#fff}
+.cb.alt{background:transparent;color:var(--ink);border:1.5px solid var(--frame)}
+.cb.sure{background:var(--red)}
+.cb[hidden]{display:none}
+.office{background:var(--wood);border-radius:26px;padding:12px}
+.roomp{background:var(--panel);border:2px solid var(--frame);border-radius:18px;padding:14px 12px 16px}
+.rtitle{font-weight:700;letter-spacing:.14em;font-size:14px;margin:0 0 10px 4px;display:flex;align-items:center;gap:10px}
+.rtitle::before{content:"";width:22px;height:22px;border-radius:50%;background:#3f6b3a;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}
+.strip{display:none}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.day{display:flex;flex-direction:column;gap:8px}
+.dh{border-bottom:2px solid var(--frame);padding:0 2px 6px;display:flex;flex-direction:column;gap:6px}
+.dh .dn{font-weight:800;font-size:15px;display:flex;align-items:baseline;gap:6px}
+.dh .dn small{font-weight:600;color:var(--mute);font-size:13px}
+.dh.today .dn::after{content:"hôm nay";font-size:11px;font-weight:700;background:var(--navy);color:#fff;border-radius:8px;padding:1px 7px;margin-left:auto}
+.dh .db{font-size:12.5px;font-weight:700;min-height:32px;padding:3px 10px;border-radius:16px;border:0;background:var(--navy);color:#fff;text-align:left}
+.dh .db.sure{background:var(--red)}
+.card{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--panel);border:1.5px solid var(--line);border-left:5px solid var(--st,var(--line));border-radius:12px;padding:8px 9px;width:100%}
+.card:hover{border-color:var(--frame);border-left-color:var(--st,var(--line))}
+.card.ask{border-color:var(--red);border-left-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.card .r1{display:flex;align-items:center;gap:6px}
+.card .tm{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.pfs{display:inline-flex;gap:3px;margin-left:auto}
+.pf{width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;background:var(--sky);color:var(--navy)}
+.pf svg{width:15px;height:15px}
+.card .pd{font-weight:700;font-size:13.5px;line-height:1.25}
+.card .an{font-size:12.5px;color:var(--mute);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pill{align-self:flex-start;font-size:11.5px;font-weight:700;border-radius:9px;padding:1px 8px;background:var(--bg,var(--line));color:var(--st,var(--ink))}
+.ask .pill{background:var(--red);color:#fff}
+.empty,.note{color:var(--mute);font-size:13.5px}
+.st-ke-hoach{--st:var(--frame);--bg:var(--sand)}
+.st-da-duyet{--st:var(--navy);--bg:var(--sky)}
+.st-dang-lam{--st:var(--navy);--bg:var(--sky)}
+.st-dang-lam .pill{background:var(--navy);color:#fff}
+.st-cho-duyet-video{--st:var(--navy);--bg:var(--sky)}
+.st-da-len-lich{--st:var(--green);--bg:var(--mint)}
+.st-da-dang{--st:var(--green);--bg:var(--mint)}
+.st-da-dang .pill{background:var(--green);color:#fff}
+.st-loi{--st:var(--amber);--bg:var(--sand)}
+.st-bo{--st:var(--mute);--bg:var(--line)}
+.st-bo .pd,.st-bo .an{text-decoration:line-through;opacity:.7}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin-top:18px}
+h3{font-weight:800;font-size:16px;margin:0 0 10px}
+.box{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px}
+textarea{font:inherit;width:100%;min-height:76px;border:1.5px solid var(--frame);border-radius:10px;padding:8px 10px;background:var(--panel);color:var(--ink);resize:vertical}
+dialog{border:2px solid var(--frame);border-radius:18px;background:var(--panel);color:var(--ink);padding:0;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px)}
+dialog::backdrop{background:rgba(30,20,10,.45)}
+dialog.ask{border-color:var(--red)}
+.sh{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.sh .hd{display:flex;align-items:flex-start;gap:12px}
+.sh h2{font-weight:800;font-size:20px;margin:0;line-height:1.2}
+.sh .sub{font-size:13.5px;color:var(--mute)}
+.sh .x{margin-left:auto;border:0;background:transparent;font-size:22px;line-height:1;padding:4px 8px;min-height:40px;min-width:40px}
+.say{font-size:16px;margin:0;padding:10px 12px;border-radius:12px;background:var(--bg,var(--line));border-left:5px solid var(--st,var(--line))}
+dialog.ask .say{background:var(--blush);border-left-color:var(--red)}
+.say b{font-weight:700}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:0;font-size:14.5px}
+.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:14px;font-size:14px;font-weight:600;max-width:calc(100vw - 32px);box-shadow:0 4px 16px rgba(0,0,0,.25);z-index:9}
+.toast[hidden]{display:none}
+@media(max-width:1100px){.week{gap:7px}.card{padding:7px}.card .tm{font-size:15px}.pf{width:20px;height:20px}}
+@media(max-width:900px){
+ .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:12px}
+ .strip button{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:6px 0;min-height:52px;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:800;font-size:14px;position:relative}
+ .strip button small{font-weight:600;font-size:11.5px;color:var(--mute)}
+ .strip button[aria-pressed=true]{border-color:var(--navy);background:var(--sky)}
+ .strip button .dot{position:absolute;top:4px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--red)}
+ .week{grid-template-columns:minmax(0,1fr)}
+ .day{display:none}.day.show{display:flex}
+ .card{padding:10px 12px}.card .tm{font-size:18px}.card .pd{font-size:15px}.card .an{font-size:13.5px}
+ .lower{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px){.top{grid-template-columns:minmax(0,1fr)}.wait{text-align:left}}
+</style>
+
+<header class="band"><div class="wrap top">
+<div><div class="brand" id="brand">PHÒNG STUDIO · LỊCH TUẦN · BẢN MÔ PHỎNG</div><h1 id="title">Lịch tuần</h1></div>
+<div class="wait" id="wait"><b>0</b><span>chờ bạn</span></div>
+<div class="chips" id="chips"></div>
+<div class="legend" id="legend"></div>
+<div class="acts"><button class="cb" type="button" id="all" hidden>Duyệt cả tuần</button><span class="note" id="allnote"></span></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<div class="office"><div class="roomp"><div class="rtitle" id="rtitle">LỊCH ĐĂNG TUẦN</div><div class="strip" id="strip" role="tablist" aria-label="Chọn ngày"></div><div class="week" id="week"></div></div></div>
+<div class="lower">
+<section class="box"><h3>Đổi gì cho cả tuần?</h3><textarea id="wtext" placeholder="Ví dụ: thứ bảy đổi sang sản phẩm Lotte, bỏ Threads chủ nhật"></textarea><div class="row" style="margin-top:10px"><button class="cb" type="button" id="wsend">Gửi cho phòng</button></div></section>
+<section class="box"><h3>Cách đọc lịch</h3><p class="note" id="howto" style="margin:0">Mỗi thẻ là một bài: giờ đăng, nền tảng, sản phẩm, góc quay. Viền đỏ là bài đang chờ bạn: duyệt kế hoạch, hoặc duyệt video tối hôm trước (Cổng 4). Bấm vào thẻ để xem chi tiết và bước tiếp theo.</p></section>
+</div>
+<p class="note" id="foot" style="margin-top:12px"></p>
+</div></main>
+
+<dialog id="sheet" aria-labelledby="sh-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- Demo week (lich_tuan.py export of 2026-W50 as seen on Tuesday 08/12 15:10). Delete this block when publishing. -->
+<script type="application/json" id="demo-data">{"tuan":"2026-W50","tuNgay":"2026-12-07","denNgay":"2026-12-13","capNhat":"2026-12-08T15:10:00+07:00","nenTang":["tiktok","facebook","instagram","threads"],"khungGio":["12:00","19:30","21:15"],"duyetHangNgay":true,"hanGio":"18:00","gioCong4":"20:00","nhacAI":"Nhớ bật nhãn AI trên nền tảng","nganSach":{"credit":2400,"daDuyet":true,"daDung":1320,"dangGiu":180,"con":900},"duyet":{"trangThai":"mot-phan","daDuyet":18,"tong":20,"luc":"2026-12-03T10:00:00+07:00"},"dem":{"ke-hoach":2,"da-duyet":6,"dang-lam":3,"cho-duyet-video":2,"da-len-lich":2,"da-dang":4,"loi":1,"bo":1},"trangThaiNhan":{"ke-hoach":"Kế hoạch","da-duyet":"Đã duyệt","dang-lam":"Đang làm","cho-duyet-video":"Chờ duyệt video","da-len-lich":"Đã lên lịch","da-dang":"Đã đăng","loi":"Lỗi","bo":"Bỏ"},"choBan":4,"ngay":[{"ngay":"2026-12-07","thu":"T2","nhan":"Thứ 2 · 07/12","homNay":false,"slots":[{"id":"T2-1","ref":"2026-W50/T2-1","ngay":"2026-12-07","gio":"07:30","luc":"2026-12-07T07:30:00+07:00","nenTang":["threads"],"sanPham":"sua-hat","tenSanPham":"Sữa hạt óc chó","link":"https://s.shopee.vn/…","cheDo":"kol","cheDoNhan":"KOL","nhanVat":"linh","goc":"Bữa sáng 2 phút","hook":"Sáng nào cũng trễ mà vẫn muốn no?","yTuongCaption":"Sáng nào cũng trễ mà vẫn muốn no? Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"da-dang","trangThaiNhan":"Đã đăng","buocTiep":"Đã đăng","buoc":null,"ket":null,"han":"2026-12-06T18:00:00+07:00","hanNhan":"18:00 06/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-06T20:00:00+07:00","videoDuyet":true,"choBan":false,"jobs":["demo"],"runSlug":"sua-hat-0712-1","nguon":null,"creditDuKien":150,"creditDaDung":150,"dang":{"threads":{"cach":"buffer","id":"65f0c1","lenLichLuc":"2026-12-06T20:20:00+07:00","daDang":"2026-12-07T07:30:00+07:00","url":"https://www.tiktok.com/@…"}},"ghiChu":null},{"id":"T2-2","ref":"2026-W50/T2-2","ngay":"2026-12-07","gio":"11:45","luc":"2026-12-07T11:45:00+07:00","nenTang":["facebook"],"sanPham":"mien-ga","tenSanPham":"Miến gà ăn liền","link":"https://s.shopee.vn/…","cheDo":"kol","cheDoNhan":"KOL","nhanVat":"linh","goc":"Ăn khuya không ngán","hook":"11 giờ đêm đói mà lười nấu?","yTuongCaption":"11 giờ đêm đói mà lười nấu? Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"da-dang","trangThaiNhan":"Đã đăng","buocTiep":"Đã đăng","buoc":null,"ket":null,"han":"2026-12-06T18:00:00+07:00","hanNhan":"18:00 06/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-06T20:00:00+07:00","videoDuyet":true,"choBan":false,"jobs":["demo"],"runSlug":"mien-ga-0712-2","nguon":null,"creditDuKien":150,"creditDaDung":150,"dang":{"facebook":{"cach":"goi-dang-tay","id":null,"lenLichLuc":"2026-12-06T20:20:00+07:00","daDang":"2026-12-07T11:45:00+07:00","url":"https://www.tiktok.com/@…"}},"ghiChu":null},{"id":"T2-3","ref":"2026-W50/T2-3","ngay":"2026-12-07","gio":"19:30","luc":"2026-12-07T19:30:00+07:00","nenTang":["tiktok"],"sanPham":"lotte","tenSanPham":"Bánh Lotte Choco Pie","link":"https://s.shopee.vn/…","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Quà cho bé đi học","hook":"Mẹ nào cũng cần món này trong cặp","yTuongCaption":"Mẹ nào cũng cần món này trong cặp Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"da-dang","trangThaiNhan":"Đã đăng","buocTiep":"Đã đăng","buoc":null,"ket":null,"han":"2026-12-06T18:00:00+07:00","hanNhan":"18:00 06/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-06T20:00:00+07:00","videoDuyet":true,"choBan":false,"jobs":["demo"],"runSlug":"lotte-0712-3","nguon":null,"creditDuKien":300,"creditDaDung":300,"dang":{"tiktok":{"cach":"buffer","id":"65f0c1","lenLichLuc":"2026-12-06T20:20:00+07:00","daDang":"2026-12-07T19:30:00+07:00","url":"https://www.tiktok.com/@…"}},"ghiChu":null}]},{"ngay":"2026-12-08","thu":"T3","nhan":"Thứ 3 · 08/12","homNay":true,"slots":[{"id":"T3-1","ref":"2026-W50/T3-1","ngay":"2026-12-08","gio":"12:00","luc":"2026-12-08T12:00:00+07:00","nenTang":["tiktok"],"sanPham":"noi-chien","tenSanPham":"Nồi chiên không dầu 5L","link":"[LINK]","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Chiên gà không dầu","hook":"Gà giòn mà không một giọt dầu?","yTuongCaption":"Gà giòn mà không một giọt dầu? Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"da-dang","trangThaiNhan":"Đã đăng","buocTiep":"Đã đăng","buoc":null,"ket":null,"han":"2026-12-07T18:00:00+07:00","hanNhan":"18:00 07/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-07T20:00:00+07:00","videoDuyet":true,"choBan":false,"jobs":["demo"],"runSlug":"noi-chien-0812-1","nguon":null,"creditDuKien":300,"creditDaDung":300,"dang":{"tiktok":{"cach":"buffer","id":"65f0c1","lenLichLuc":"2026-12-06T20:20:00+07:00","daDang":"2026-12-08T12:00:00+07:00","url":"https://www.tiktok.com/@…"}},"ghiChu":null},{"id":"T3-2","ref":"2026-W50/T3-2","ngay":"2026-12-08","gio":"20:00","luc":"2026-12-08T20:00:00+07:00","nenTang":["threads"],"sanPham":"lotte","tenSanPham":"Bánh Lotte Choco Pie","link":"https://s.shopee.vn/…","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Quà cho bé đi học","hook":"Mẹ nào cũng cần món này trong cặp","yTuongCaption":null,"trangThai":"da-len-lich","trangThaiNhan":"Đã lên lịch","buocTiep":"Buffer sẽ đăng lúc 20:00","buoc":null,"ket":null,"han":"2026-12-07T18:00:00+07:00","hanNhan":"18:00 07/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-07T20:00:00+07:00","videoDuyet":true,"choBan":false,"jobs":["demo"],"runSlug":"lotte-0812-2","nguon":"2026-W50/T2-3","creditDuKien":null,"creditDaDung":0,"dang":{"threads":{"cach":"buffer","id":"65f0d7","thuMuc":null,"lenLichLuc":"2026-12-07T20:15:00+07:00","daDang":null,"url":null}},"ghiChu":null},{"id":"T3-3","ref":"2026-W50/T3-3","ngay":"2026-12-08","gio":"21:30","luc":"2026-12-08T21:30:00+07:00","nenTang":["facebook"],"sanPham":"sua-hat","tenSanPham":"Sữa hạt óc chó","link":"https://s.shopee.vn/…","cheDo":"kol","cheDoNhan":"KOL","nhanVat":"linh","goc":"Bữa sáng 2 phút","hook":"Sáng nào cũng trễ mà vẫn muốn no?","yTuongCaption":null,"trangThai":"da-len-lich","trangThaiNhan":"Đã lên lịch","buocTiep":"Gói đăng tay, nhắc bạn lúc 21:30","buoc":null,"ket":null,"han":"2026-12-07T18:00:00+07:00","hanNhan":"18:00 07/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-07T20:00:00+07:00","videoDuyet":true,"choBan":false,"jobs":["demo"],"runSlug":"sua-hat-0812-3","nguon":"2026-W50/T2-1","creditDuKien":null,"creditDaDung":0,"dang":{"facebook":{"cach":"goi-dang-tay","id":null,"thuMuc":"results/facebook/fb sua-hat (07-12-2026 16h40)","lenLichLuc":"2026-12-07T20:15:00+07:00","daDang":null,"url":null}},"ghiChu":null}]},{"ngay":"2026-12-09","thu":"T4","nhan":"Thứ 4 · 09/12","homNay":false,"slots":[{"id":"T4-1","ref":"2026-W50/T4-1","ngay":"2026-12-09","gio":"11:45","luc":"2026-12-09T11:45:00+07:00","nenTang":["facebook"],"sanPham":"noi-chien","tenSanPham":"Nồi chiên không dầu 5L","link":"[LINK]","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Chiên gà không dầu","hook":"Gà giòn mà không một giọt dầu?","yTuongCaption":null,"trangThai":"cho-duyet-video","trangThaiNhan":"Chờ duyệt video","buocTiep":"Chờ bạn duyệt video (Cổng 4) lúc 20:00","buoc":"Video xong, chờ Cổng 4","ket":null,"han":"2026-12-08T18:00:00+07:00","hanNhan":"18:00","batDau":null,"batDauNhan":null,"xongDuKien":"2026-12-08T13:50:00+07:00","treMin":0,"cong4":"2026-12-08T20:00:00+07:00","videoDuyet":false,"choBan":true,"jobs":["demo"],"runSlug":"noi-chien-0912-1","nguon":"2026-W50/T3-1","creditDuKien":null,"creditDaDung":0,"dang":{},"ghiChu":null},{"id":"T4-2","ref":"2026-W50/T4-2","ngay":"2026-12-09","gio":"19:30","luc":"2026-12-09T19:30:00+07:00","nenTang":["instagram"],"sanPham":"mien-ga","tenSanPham":"Miến gà ăn liền","link":"https://s.shopee.vn/…","cheDo":"kol","cheDoNhan":"KOL","nhanVat":"linh","goc":"Mì so với miến","hook":"Bạn vẫn ăn mì gói mỗi tối?","yTuongCaption":"Bạn vẫn ăn mì gói mỗi tối? Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"cho-duyet-video","trangThaiNhan":"Chờ duyệt video","buocTiep":"Chờ bạn duyệt video (Cổng 4) lúc 20:00","buoc":"Video xong, chờ Cổng 4","ket":null,"han":"2026-12-08T18:00:00+07:00","hanNhan":"18:00","batDau":null,"batDauNhan":null,"xongDuKien":"2026-12-08T13:50:00+07:00","treMin":0,"cong4":"2026-12-08T20:00:00+07:00","videoDuyet":false,"choBan":true,"jobs":["demo"],"runSlug":"mien-ga-0912-2","nguon":null,"creditDuKien":150,"creditDaDung":150,"dang":{},"ghiChu":null},{"id":"T4-3","ref":"2026-W50/T4-3","ngay":"2026-12-09","gio":"21:15","luc":"2026-12-09T21:15:00+07:00","nenTang":["tiktok"],"sanPham":"sua-hat","tenSanPham":"Sữa hạt óc chó","link":"https://s.shopee.vn/…","cheDo":"kol","cheDoNhan":"KOL","nhanVat":"linh","goc":"Thử thách 7 ngày","hook":"Uống thứ này 7 ngày, da mình thế này","yTuongCaption":"Uống thứ này 7 ngày, da mình thế này Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"dang-lam","trangThaiNhan":"Đang làm","buocTiep":"Dựng · tiktok · Dựng theo nền tảng 60% · xong dự kiến 16:45","buoc":"Dựng · tiktok · Dựng theo nền tảng 60%","ket":null,"han":"2026-12-08T18:00:00+07:00","hanNhan":"18:00","batDau":null,"batDauNhan":null,"xongDuKien":"2026-12-08T16:45:00+07:00","treMin":0,"cong4":"2026-12-08T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":["demo"],"runSlug":"sua-hat-0912-3","nguon":null,"creditDuKien":150,"creditDaDung":150,"dang":{},"ghiChu":null}]},{"ngay":"2026-12-10","thu":"T5","nhan":"Thứ 5 · 10/12","homNay":false,"slots":[{"id":"T5-1","ref":"2026-W50/T5-1","ngay":"2026-12-10","gio":"12:00","luc":"2026-12-10T12:00:00+07:00","nenTang":["threads"],"sanPham":"noi-chien","tenSanPham":"Nồi chiên không dầu 5L","link":"[LINK]","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Dọn bếp 5 phút","hook":"Ghét nhất là rửa chảo dầu?","yTuongCaption":"Ghét nhất là rửa chảo dầu? Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"dang-lam","trangThaiNhan":"Đang làm","buocTiep":"Sản xuất hình · Hình + clip Higgsfield 40% · xong dự kiến 19:05","buoc":"Sản xuất hình · Hình + clip Higgsfield 40%","ket":null,"han":"2026-12-09T18:00:00+07:00","hanNhan":"18:00 09/12","batDau":null,"batDauNhan":null,"xongDuKien":"2026-12-08T19:05:00+07:00","treMin":0,"cong4":"2026-12-09T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":["demo"],"runSlug":"noi-chien-1012-1","nguon":null,"creditDuKien":300,"creditDaDung":120,"dang":{},"ghiChu":null},{"id":"T5-2","ref":"2026-W50/T5-2","ngay":"2026-12-10","gio":"19:30","luc":"2026-12-10T19:30:00+07:00","nenTang":["tiktok"],"sanPham":"mien-ga","tenSanPham":"Miến gà ăn liền","link":"https://s.shopee.vn/…","cheDo":"kol","cheDoNhan":"KOL","nhanVat":"linh","goc":"Combo cho người lười","hook":"3 phút là có bát miến nóng","yTuongCaption":"3 phút là có bát miến nóng Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"da-duyet","trangThaiNhan":"Đã duyệt","buocTiep":"Bắt đầu làm lúc 13:53 09/12","buoc":null,"ket":null,"han":"2026-12-09T18:00:00+07:00","hanNhan":"18:00 09/12","batDau":"2026-12-09T13:53:00+07:00","batDauNhan":"13:53 09/12","xongDuKien":null,"treMin":0,"cong4":"2026-12-09T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":[],"runSlug":"mien-ga-1012-2","nguon":null,"creditDuKien":150,"creditDaDung":0,"dang":{},"ghiChu":null},{"id":"T5-3","ref":"2026-W50/T5-3","ngay":"2026-12-10","gio":"21:00","luc":"2026-12-10T21:00:00+07:00","nenTang":["instagram"],"sanPham":"sua-hat","tenSanPham":"Sữa hạt óc chó","link":"https://s.shopee.vn/…","cheDo":"kol","cheDoNhan":"KOL","nhanVat":"linh","goc":"Thử thách 7 ngày","hook":"Uống thứ này 7 ngày, da mình thế này","yTuongCaption":null,"trangThai":"dang-lam","trangThaiNhan":"Đang làm","buocTiep":"Dựng · tiktok · Dựng theo nền tảng 60% · xong dự kiến 16:45","buoc":"Dựng · tiktok · Dựng theo nền tảng 60%","ket":null,"han":"2026-12-09T18:00:00+07:00","hanNhan":"18:00 09/12","batDau":null,"batDauNhan":null,"xongDuKien":"2026-12-08T16:45:00+07:00","treMin":0,"cong4":"2026-12-09T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":["demo"],"runSlug":"sua-hat-0912-3","nguon":"2026-W50/T4-3","creditDuKien":null,"creditDaDung":0,"dang":{},"ghiChu":null}]},{"ngay":"2026-12-11","thu":"T6","nhan":"Thứ 6 · 11/12","homNay":false,"slots":[{"id":"T6-1","ref":"2026-W50/T6-1","ngay":"2026-12-11","gio":"12:00","luc":"2026-12-11T12:00:00+07:00","nenTang":["facebook"],"sanPham":"lotte","tenSanPham":"Bánh Lotte Choco Pie","link":"https://s.shopee.vn/…","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Họp lớp mang gì","hook":"Đi họp phụ huynh nhớ mang hộp này","yTuongCaption":"Đi họp phụ huynh nhớ mang hộp này Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"da-duyet","trangThaiNhan":"Đã duyệt","buocTiep":"Bắt đầu làm lúc 14:35 10/12","buoc":null,"ket":null,"han":"2026-12-10T18:00:00+07:00","hanNhan":"18:00 10/12","batDau":"2026-12-10T14:35:00+07:00","batDauNhan":"14:35 10/12","xongDuKien":null,"treMin":0,"cong4":"2026-12-10T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":[],"runSlug":"lotte-1112-1","nguon":null,"creditDuKien":300,"creditDaDung":0,"dang":{},"ghiChu":null},{"id":"T6-2","ref":"2026-W50/T6-2","ngay":"2026-12-11","gio":"18:00","luc":"2026-12-11T18:00:00+07:00","nenTang":["instagram"],"sanPham":"noi-chien","tenSanPham":"Nồi chiên không dầu 5L","link":"[LINK]","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Khoai tây chiên tại nhà","hook":"Khoai chiên giòn như ngoài tiệm","yTuongCaption":"Khoai chiên giòn như ngoài tiệm Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"loi","trangThaiNhan":"Lỗi","buocTiep":"Lỗi: Higgsfield trả lỗi 2 lần ở cảnh 3; đang chờ thử lại","buoc":null,"ket":null,"han":"2026-12-10T18:00:00+07:00","hanNhan":"18:00 10/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-10T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":[],"runSlug":"noi-chien-1112-2","nguon":null,"creditDuKien":300,"creditDaDung":0,"dang":{},"ghiChu":"Higgsfield trả lỗi 2 lần ở cảnh 3; đang chờ thử lại"},{"id":"T6-3","ref":"2026-W50/T6-3","ngay":"2026-12-11","gio":"20:00","luc":"2026-12-11T20:00:00+07:00","nenTang":["tiktok"],"sanPham":"sua-hat","tenSanPham":"Sữa hạt óc chó","link":"https://s.shopee.vn/…","cheDo":"kol","cheDoNhan":"KOL","nhanVat":"linh","goc":"Pha sữa hạt 30 giây","hook":"Không cần máy xay vẫn có sữa hạt","yTuongCaption":"Không cần máy xay vẫn có sữa hạt Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"da-duyet","trangThaiNhan":"Đã duyệt","buocTiep":"Bắt đầu làm lúc 13:53 10/12","buoc":null,"ket":null,"han":"2026-12-10T18:00:00+07:00","hanNhan":"18:00 10/12","batDau":"2026-12-10T13:53:00+07:00","batDauNhan":"13:53 10/12","xongDuKien":null,"treMin":0,"cong4":"2026-12-10T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":[],"runSlug":"sua-hat-1112-3","nguon":null,"creditDuKien":150,"creditDaDung":0,"dang":{},"ghiChu":null}]},{"ngay":"2026-12-12","thu":"T7","nhan":"Thứ 7 · 12/12","homNay":false,"slots":[{"id":"T7-1","ref":"2026-W50/T7-1","ngay":"2026-12-12","gio":"07:30","luc":"2026-12-12T07:30:00+07:00","nenTang":["tiktok"],"sanPham":"lotte","tenSanPham":"Bánh Lotte Choco Pie","link":"https://s.shopee.vn/…","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Sáng thứ bảy của bé","hook":"Cuối tuần con đòi ăn gì đầu tiên?","yTuongCaption":"Thứ bảy con đòi ăn gì đầu tiên? Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"ke-hoach","trangThaiNhan":"Kế hoạch","buocTiep":"Chờ bạn duyệt kế hoạch","buoc":null,"ket":null,"han":"2026-12-11T18:00:00+07:00","hanNhan":"18:00 11/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-11T20:00:00+07:00","videoDuyet":false,"choBan":true,"jobs":[],"runSlug":"lotte-1212-1","nguon":null,"creditDuKien":300,"creditDaDung":0,"dang":{},"ghiChu":null},{"id":"T7-2","ref":"2026-W50/T7-2","ngay":"2026-12-12","gio":"19:30","luc":"2026-12-12T19:30:00+07:00","nenTang":["threads"],"sanPham":"mien-ga","tenSanPham":"Miến gà ăn liền","link":"https://s.shopee.vn/…","cheDo":"kol","cheDoNhan":"KOL","nhanVat":"linh","goc":"Combo cho người lười","hook":"3 phút là có bát miến nóng","yTuongCaption":null,"trangThai":"bo","trangThaiNhan":"Bỏ","buocTiep":"Đã bỏ","buoc":null,"ket":null,"han":"2026-12-11T18:00:00+07:00","hanNhan":"18:00 11/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-11T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":[],"runSlug":"mien-ga-1212-2","nguon":"2026-W50/T5-2","creditDuKien":null,"creditDaDung":0,"dang":{},"ghiChu":"Bạn bỏ: trùng sản phẩm với thứ năm"},{"id":"T7-3","ref":"2026-W50/T7-3","ngay":"2026-12-12","gio":"21:00","luc":"2026-12-12T21:00:00+07:00","nenTang":["facebook"],"sanPham":"noi-chien","tenSanPham":"Nồi chiên không dầu 5L","link":"[LINK]","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Khoai tây chiên tại nhà","hook":"Khoai chiên giòn như ngoài tiệm","yTuongCaption":null,"trangThai":"da-duyet","trangThaiNhan":"Đã duyệt","buocTiep":"Bản cắt của T6-2: làm cùng bài đó","buoc":null,"ket":null,"han":"2026-12-11T18:00:00+07:00","hanNhan":"18:00 11/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-11T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":[],"runSlug":"noi-chien-1212-3","nguon":"2026-W50/T6-2","creditDuKien":null,"creditDaDung":0,"dang":{},"ghiChu":null}]},{"ngay":"2026-12-13","thu":"CN","nhan":"Chủ nhật · 13/12","homNay":false,"slots":[{"id":"CN-1","ref":"2026-W50/CN-1","ngay":"2026-12-13","gio":"12:00","luc":"2026-12-13T12:00:00+07:00","nenTang":["tiktok"],"sanPham":"noi-chien","tenSanPham":"Nồi chiên không dầu 5L","link":"[LINK]","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Cơm chủ nhật cả nhà","hook":"Chủ nhật nấu gì cho cả nhà?","yTuongCaption":"Chủ nhật nấu gì cho cả nhà? Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"da-duyet","trangThaiNhan":"Đã duyệt","buocTiep":"Bắt đầu làm lúc 14:35 12/12","buoc":null,"ket":null,"han":"2026-12-12T18:00:00+07:00","hanNhan":"18:00 12/12","batDau":"2026-12-12T14:35:00+07:00","batDauNhan":"14:35 12/12","xongDuKien":null,"treMin":0,"cong4":"2026-12-12T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":[],"runSlug":"noi-chien-1312-1","nguon":null,"creditDuKien":300,"creditDaDung":0,"dang":{},"ghiChu":null},{"id":"CN-2","ref":"2026-W50/CN-2","ngay":"2026-12-13","gio":"19:30","luc":"2026-12-13T19:30:00+07:00","nenTang":["facebook"],"sanPham":"mien-ga","tenSanPham":"Miến gà ăn liền","link":"https://s.shopee.vn/…","cheDo":"kol","cheDoNhan":"KOL","nhanVat":"linh","goc":"Miến gà so với phở gói","hook":"Phở gói hay miến gà, bạn chọn?","yTuongCaption":"Phở gói hay miến gà, bạn chọn? Kể ngắn trải nghiệm thật, link ở bình luận đầu.","trangThai":"da-duyet","trangThaiNhan":"Đã duyệt","buocTiep":"Bắt đầu làm lúc 13:53 12/12","buoc":null,"ket":null,"han":"2026-12-12T18:00:00+07:00","hanNhan":"18:00 12/12","batDau":"2026-12-12T13:53:00+07:00","batDauNhan":"13:53 12/12","xongDuKien":null,"treMin":0,"cong4":"2026-12-12T20:00:00+07:00","videoDuyet":false,"choBan":false,"jobs":[],"runSlug":"mien-ga-1312-2","nguon":null,"creditDuKien":150,"creditDaDung":0,"dang":{},"ghiChu":null},{"id":"CN-3","ref":"2026-W50/CN-3","ngay":"2026-12-13","gio":"21:00","luc":"2026-12-13T21:00:00+07:00","nenTang":["instagram"],"sanPham":"lotte","tenSanPham":"Bánh Lotte Choco Pie","link":"https://s.shopee.vn/…","cheDo":"gon","cheDoNhan":"Gọn","nhanVat":null,"goc":"Sáng thứ bảy của bé","hook":"Cuối tuần con đòi ăn gì đầu tiên?","yTuongCaption":null,"trangThai":"ke-hoach","trangThaiNhan":"Kế hoạch","buocTiep":"Chờ bạn duyệt kế hoạch","buoc":null,"ket":null,"han":"2026-12-12T18:00:00+07:00","hanNhan":"18:00 12/12","batDau":null,"batDauNhan":null,"xongDuKien":null,"treMin":0,"cong4":"2026-12-12T20:00:00+07:00","videoDuyet":false,"choBan":true,"jobs":[],"runSlug":"lotte-1312-3","nguon":"2026-W50/T7-1","creditDuKien":null,"creditDaDung":0,"dang":{},"ghiChu":null}]}]}</script>
+
+<script>
+{
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const PF={tiktok:{n:'TikTok',i:'<path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.4 2.6 2.4 4.6 5 5"/>'},
+ facebook:{n:'Facebook',i:'<path d="M15 4h-2.2A3.8 3.8 0 0 0 9 7.8V21M6.5 11.5H15"/>'},
+ instagram:{n:'Instagram',i:'<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.7"/><circle cx="17" cy="7" r=".6" class="f"/>'},
+ threads:{n:'Threads',i:'<path d="M16.5 11.2c-.3-3-2.1-4.7-4.6-4.7-3 0-4.9 2.3-4.9 5.5s1.9 5.5 5 5.5c2.4 0 4.3-1.4 4.3-3.6 0-2-1.6-3-3.8-3-2 0-3.3 1-3.3 2.4 0 1.3 1.1 2.1 2.5 2.1 2.2 0 3.3-1.7 3.3-4.6"/>'},
+ 'youtube-shorts':{n:'YouTube Shorts',i:'<rect x="4" y="5" width="16" height="14" rx="4"/><path d="M10 9.5v5l4.5-2.5z" class="f"/>'}};
+const pfi=p=>{const x=PF[p]||{n:p,i:'<circle cx="12" cy="12" r="6"/>'};return `<span class="pf" title="${E(x.n)}" role="img" aria-label="${E(x.n)}"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${x.i.replace(/class="f"/g,'fill="currentColor" stroke="none"')}</g></svg></span>`};
+const pfn=ps=>(ps||[]).map(p=>(PF[p]||{n:p}).n).join(', ');
+const ST={"ke-hoach":"Kế hoạch","da-duyet":"Đã duyệt","dang-lam":"Đang làm","cho-duyet-video":"Chờ duyệt video","da-len-lich":"Đã lên lịch","da-dang":"Đã đăng","loi":"Lỗi","bo":"Bỏ"};
+const COL={"ke-hoach":"var(--frame)","da-duyet":"var(--sky)","dang-lam":"var(--navy)","cho-duyet-video":"var(--navy)","da-len-lich":"var(--mint)","da-dang":"var(--green)","loi":"var(--amber)","bo":"var(--line)"};
+const hm=s=>(s||'').slice(11,16);
+const dm=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${m[3]}/${m[2]}`:''};
+const when=s=>s?`${hm(s)} ${dm(s)}`:'—';
+const num=x=>x==null?'—':Number(x).toLocaleString('vi-VN');
+let D=null,day=null,armed=null,armTimer=null;
+const slots=()=>D.ngay.flatMap(d=>d.slots);
+const planWait=s=>s.choBan&&s.trangThai==='ke-hoach';
+const videoWait=s=>s.choBan&&s.trangThai==='cho-duyet-video';
+
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,4200)}
+// Answers: one document per tap for collection "tra-loi" (contract: skills/phong/references/van-hanh.md).
+function send(slot,traLoi,label){const doc={loai:'lich',tuan:D.tuan,slot,traLoi,luc:new Date().toISOString(),xuLy:false};
+ if(typeof window.lichSend==='function'){Promise.resolve().then(()=>window.lichSend(doc)).then(()=>toast(`Đã gửi: ${label}. Phòng xử lý trong vòng 5 phút.`),()=>toast('Chưa gửi được, thử lại sau ít phút.'))}
+ else toast(`Bản mô phỏng, chưa gửi thật: ${label}`)}
+// Two taps for approvals: the first arms the button, the second sends.
+function twoTap(btn,key,armedText,go){if(armed===key){clearTimeout(armTimer);armed=null;go();return}
+ armed=key;const old=btn.textContent;btn.textContent=armedText;btn.classList.add('sure');clearTimeout(armTimer);
+ armTimer=setTimeout(()=>{if(armed===key){armed=null;btn.textContent=old;btn.classList.remove('sure')}},4000)}
+
+function card(s){const ask=s.choBan;const angle=[s.goc,s.hook].filter(Boolean).join(' · ');
+ const who=s.nguon?`Bản cắt của ${s.nguon.split('/').pop()}`:(s.cheDoNhan&&s.cheDoNhan!=='-'?s.cheDoNhan+(s.nhanVat?' · '+s.nhanVat:''):'');
+ return `<button type="button" class="card st-${E(s.trangThai)}${ask?' ask':''}" data-ref="${E(s.ref)}" aria-label="${E(s.gio+' '+pfn(s.nenTang)+' '+(s.tenSanPham||'bài trống')+', '+(ask?'chờ bạn, ':'')+s.trangThaiNhan)}">
+ <span class="r1"><span class="tm">${E(s.gio)}</span><span class="pfs">${(s.nenTang||[]).map(pfi).join('')}</span></span>
+ <span class="pd">${E(s.tenSanPham||'Chưa soạn')}</span>${who?`<span class="note" style="font-size:12px">${E(who)}</span>`:''}
+ ${angle?`<span class="an">${E(angle)}</span>`:''}
+ <span class="pill">${E(ask?(s.trangThai==='ke-hoach'?'Chờ bạn duyệt':'Chờ bạn xem video'):(D.trangThaiNhan||ST)[s.trangThai]||s.trangThai)}</span></button>`}
+
+function dayHead(d){const p=d.slots.filter(planWait).length,v=d.slots.filter(videoWait).length;const [t,...rest]=d.nhan.split(' · ');
+ return `<div class="dh${d.homNay?' today':''}"><span class="dn">${E(t)} <small>${E(rest.join(' · '))}</small></span>
+ ${p?`<button type="button" class="db" data-act="plan" data-day="${E(d.ngay)}">Duyệt ngày này (${p})</button>`:''}
+ ${v?`<button type="button" class="db" data-act="video" data-day="${E(d.ngay)}">Duyệt video ngày này (${v})</button>`:''}</div>`}
+
+function render(){const all=slots(),wait=all.filter(s=>s.choBan).length,plan=all.filter(planWait).length;
+ $('title').textContent=`Tuần ${dm(D.tuNgay)} – ${dm(D.denNgay)}`;
+ $('wait').className='wait'+(wait?' on':'');$('wait').innerHTML=`<b>${wait}</b><span>${wait?'bài chờ bạn':'không có bài chờ bạn'}</span>`;
+ const b=D.nganSach||{},du=D.duyet||{};
+ $('chips').innerHTML=[`<span><b>Kế hoạch:</b> đã duyệt ${du.daDuyet??0}/${du.tong??all.length} bài</span>`,
+  `<span><b>Ngân sách:</b> ${num(b.credit)} credit${b.credit!=null?` · đã dùng ${num(b.daDung)} · còn ${num(b.con)}`:''}${b.credit!=null&&!b.daDuyet?' (chưa duyệt)':''}</span>`,
+  `<span><b>Duyệt video:</b> ${D.duyetHangNgay?`mỗi tối ${E(D.gioCong4)}, video của ngày mai`:'tự lên lịch khi kiểm duyệt đạt'}</span>`,
+  `<span class="note">Cập nhật ${E(hm(D.capNhat))} ${E(dm(D.capNhat))}</span>`].join('');
+ $('legend').innerHTML=Object.keys(ST).filter(k=>(D.dem||{})[k]).map(k=>`<span><i style="background:${COL[k]}"></i>${E((D.trangThaiNhan||ST)[k])} ${D.dem[k]}</span>`).join('')+(wait?`<span><i style="background:var(--red)"></i>Chờ bạn ${wait}</span>`:'');
+ $('all').hidden=!plan;if(!(armed==='week'))$('all').textContent=`Duyệt cả tuần (${plan} bài)`;
+ $('allnote').textContent=plan?'Duyệt kế hoạch và ngân sách của tuần. Video vẫn được gửi bạn xem mỗi tối trước khi đăng.':'';
+ if(!day||!D.ngay.some(d=>d.ngay===day)){const t=D.ngay.find(d=>d.homNay),w=D.ngay.find(d=>d.slots.some(s=>s.choBan));day=(w||t||D.ngay[0]).ngay}
+ $('strip').innerHTML=D.ngay.map(d=>{const [t]=d.nhan.split(' · ');const short=t.replace('Thứ ','T').replace('Chủ nhật','CN');return `<button type="button" role="tab" aria-pressed="${d.ngay===day}" aria-selected="${d.ngay===day}" data-day="${E(d.ngay)}">${E(short)}<small>${E(dm(d.ngay))}</small>${d.slots.some(s=>s.choBan)?'<span class="dot" aria-label="có bài chờ bạn"></span>':''}</button>`}).join('');
+ $('week').innerHTML=D.ngay.map(d=>`<section class="day${d.ngay===day?' show':''}" aria-label="${E(d.nhan)}">${dayHead(d)}${d.slots.length?d.slots.map(card).join(''):'<p class="empty">Không có bài.</p>'}</section>`).join('');
+ $('foot').textContent=`Hạn video: ${D.hanGio||'18:00'} tối hôm trước giờ đăng. ${D.nhacAI||'Nhớ bật nhãn AI trên nền tảng'}.`}
+
+function fact(k,v){return v?`<dt>${E(k)}</dt><dd>${v}</dd>`:''}
+function openSlot(ref){const s=slots().find(x=>x.ref===ref);if(!s)return;const d=$('sheet');d.className=s.choBan?'ask':'';
+ const st=(D.trangThaiNhan||ST)[s.trangThai]||s.trangThai;
+ const dang=Object.entries(s.dang||{}).map(([p,r])=>`${E((PF[p]||{n:p}).n)}: ${r.cach==='buffer'?'Buffer'+(r.id?' #'+E(r.id):''):'gói đăng tay'+(r.thuMuc?' · '+E(r.thuMuc):'')}${r.daDang?' · đã đăng '+E(when(r.daDang)):''}${r.url?` · <a href="${E(r.url)}" target="_blank" rel="noopener">mở bài</a>`:''}`).join('<br>');
+ const lead=s.choBan?(s.trangThai==='ke-hoach'?'Bài này chờ bạn duyệt kế hoạch.':'Video đã xong, chờ bạn xem và duyệt (Cổng 4).'):'';
+ d.innerHTML=`<div class="sh st-${E(s.trangThai)}"><div class="hd"><div><h2 id="sh-title">${E(s.id)} · ${E(s.gio)} ${E(dm(s.ngay))}</h2><div class="sub">${E(pfn(s.nenTang))} · ${E(st)}</div></div><button type="button" class="x" data-close aria-label="Đóng">×</button></div>
+ <p class="say">${lead?`<b>${E(lead)}</b><br>`:''}Bước tiếp: ${E(s.buocTiep)}${s.ket?`<br>Kẹt: ${E(s.ket)}`:''}</p>
+ <dl class="facts">${fact('Sản phẩm',E(s.tenSanPham||'Chưa soạn')+(s.link==='[LINK]'?' · <b style="color:var(--amber)">chưa có link</b>':''))}${fact('Cách làm',E([s.cheDoNhan!=='-'?s.cheDoNhan:'',s.nhanVat].filter(Boolean).join(' · ')))}${fact('Bản cắt của',s.nguon?E(s.nguon.split('/').pop())+' (làm cùng video đó)':'')}
+ ${fact('Góc quay',E(s.goc))}${fact('Hook',E(s.hook))}${fact('Ý caption',E(s.yTuongCaption))}
+ ${fact('Đang làm',E(s.buoc))}${fact('Xong dự kiến',s.xongDuKien?E(when(s.xongDuKien))+(s.treMin?` <span style="color:var(--amber)">(trễ ${s.treMin} phút)</span>`:''):'')}
+ ${fact('Video xong trước',E(when(s.han)))}${fact('Bắt đầu làm',s.batDau&&s.trangThai==='da-duyet'?E(when(s.batDau)):'')}${fact('Credit',s.creditDuKien!=null||s.creditDaDung?`dự kiến ${num(s.creditDuKien)} · đã dùng ${num(s.creditDaDung)}`:'')}
+ ${fact('Đăng',dang)}${fact('Ghi chú',E(s.ghiChu))}</dl>
+ <div class="row">${planWait(s)?'<button type="button" class="cb" data-act="ok">Duyệt bài này</button>':''}${videoWait(s)?'<button type="button" class="cb" data-act="okv">Duyệt video, cho đăng</button>':''}
+ ${!['da-dang','bo'].includes(s.trangThai)?'<button type="button" class="cb alt" data-act="doi">Đổi</button>':''}<button type="button" class="cb alt" data-close>Đóng</button></div>
+ <div id="doibox" hidden><textarea id="doitext" placeholder="Muốn đổi gì? Ví dụ: đổi giờ sang 20:30, hook khác, sản phẩm khác…"></textarea><div class="row" style="margin-top:8px"><button type="button" class="cb" data-act="doisend">Gửi yêu cầu đổi</button>${s.trangThai!=='da-dang'?'<button type="button" class="cb alt" data-act="bo">Bỏ bài này</button>':''}</div></div></div>`;
+ d.onclick=e=>{const t=e.target.closest('button');if(e.target===d||(t&&t.hasAttribute('data-close'))){d.close();return}if(!t)return;
+  const a=t.dataset.act;
+  if(a==='ok')twoTap(t,'ok'+s.ref,'Bấm lần nữa để duyệt',()=>{send(s.id,'duyet',`Duyệt ${s.id}`);d.close()});
+  else if(a==='okv')twoTap(t,'okv'+s.ref,'Bấm lần nữa để cho đăng',()=>{send(s.id,'duyet-video',`Duyệt video ${s.id}`);d.close()});
+  else if(a==='doi'){d.querySelector('#doibox').hidden=false;d.querySelector('#doitext').focus()}
+  else if(a==='doisend'){const v=d.querySelector('#doitext').value.trim();if(!v){toast('Viết điều muốn đổi trước đã.');return}send(s.id,'doi: '+v,`Đổi ${s.id}`);d.close()}
+  else if(a==='bo')twoTap(t,'bo'+s.ref,'Bấm lần nữa để bỏ',()=>{send(s.id,'bo',`Bỏ ${s.id}`);d.close()})};
+ if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')}
+
+$('week').addEventListener('click',e=>{const c=e.target.closest('.card');if(c){openSlot(c.dataset.ref);return}
+ const b=e.target.closest('.db');if(!b)return;const dd=D.ngay.find(x=>x.ngay===b.dataset.day);const lab=dd?dd.nhan:b.dataset.day;
+ if(b.dataset.act==='plan')twoTap(b,'p'+b.dataset.day,'Bấm lần nữa để duyệt',()=>send(b.dataset.day,'duyet',`Duyệt ${lab}`));
+ else twoTap(b,'v'+b.dataset.day,'Bấm lần nữa để cho đăng',()=>send(b.dataset.day,'duyet-video',`Duyệt video ${lab}`))});
+$('strip').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;day=b.dataset.day;render()});
+$('all').onclick=()=>twoTap($('all'),'week','Bấm lần nữa để duyệt cả tuần',()=>send('*','duyet','Duyệt cả tuần'));
+$('wsend').onclick=()=>{const v=$('wtext').value.trim();if(!v){toast('Viết điều muốn đổi trước đã.');return}send('*','doi: '+v,'Đổi cho cả tuần');$('wtext').value=''};
+
+// Live data (skills/phong/references/van-hanh.md): read collection "lich", doc "<YYYY-Www>" (lich_tuan.py export)
+// with the db capability and call window.showWeek(data) on load and on every change. Wire window.lichSend(doc)
+// to a write of collection "tra-loi". A <script type="application/json" id="demo-data"> block plays a demo instead.
+window.showWeek=x=>{if(!x||!x.ngay)return;D=x;render()};
+const demo=document.getElementById('demo-data');
+if(demo){try{window.showWeek(JSON.parse(demo.textContent))}catch(e){$('week').innerHTML='<p class="empty">Không đọc được dữ liệu.</p>'}}
+else{$('brand').textContent='PHÒNG STUDIO · LỊCH TUẦN';$('week').innerHTML='<p class="empty">Đang tải lịch tuần…</p>'}
+}
+</script>

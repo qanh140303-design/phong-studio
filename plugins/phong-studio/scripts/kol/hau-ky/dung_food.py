@@ -16,19 +16,25 @@ kho_xen.cat (cuts, in order; BROLL=name,name picks them, default kho_xen.broll_m
    "ca_canh": true + "doan": [{"kieu", "file", "src", "phan": [0, 0.55], "som": 0.06}]   cover the whole scene in parts
    "sfx": [{"file": "rot-nuoc-soi.mp3", "tai": -0.1, "tai_phan": 0, "g": 0.4, "dai": 1.8, "dai_phan": 0}],
    "luon": true                                     always on, whatever BROLL says}
-kho_xen.delogo / kho_xen.grade override the Flow-mark removal and the colour grade."""
-import json, os, re, shutil, subprocess, sys, unicodedata
+kho_xen.delogo overrides the Flow-mark removal on cutaway clips: a method name for xoa_wm.py (auto|unblend|inpaint|delogo|tat),
+or an ffmpeg filter string (e.g. the old "delogo=x=570:y=1128:w=62:h=64,...") applied in the graph after scale=720:1280 as before.
+Env XOA_WM forces the method too. kho_xen.grade overrides the colour grade."""
+import hashlib, json, os, re, shutil, subprocess, sys, unicodedata
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "common"))
 import phong_paths as PP  # noqa: E402
+from xoa_wm import xoa  # noqa: E402  Flow-mark removal per clip at native size
 rd = os.path.abspath(sys.argv[1]); F = float(sys.argv[2])
-WM = "delogo=x=570:y=1128:w=62:h=64,delogo=x=638:y=1213:w=60:h=50"
+XOA = os.environ.get("XOA_WM") or "auto"
+WM = ""  # an ffmpeg filter here (kho_xen.delogo) replaces xoa_wm.py with the old in-graph filter
 GRADE = "eq=contrast=1.07:saturation=1.16:gamma=0.98,colorbalance=rs=0.03:gs=0.01:bs=-0.04:rm=0.02:bm=-0.03,unsharp=5:5:0.55"
 scene, keep = os.path.join(rd, "flow", "scene.mp4"), os.path.join(rd, "flow", "scene-tho.mp4")
 _kb = json.load(open(os.path.join(rd, "kich-ban.json"), encoding="utf-8"))
 _slug = PP.san_pham_slug(_kb)
 _sp = PP.san_pham(_slug)
 KX = _sp.get("kho_xen") or {}
-WM, GRADE = KX.get("delogo", WM), KX.get("grade", GRADE)
+GRADE = KX.get("grade", GRADE)
+if KX.get("delogo") and not os.environ.get("XOA_WM"):  # forced Flow-mark method: a filter string keeps the old in-graph delogo, a name picks the xoa_wm method
+    WM, XOA = (KX["delogo"], XOA) if "=" in KX["delogo"] else ("", KX["delogo"])
 ANIM = PP.R(_kb["kho_xen"]) if _kb.get("kho_xen") else (PP.kho_xen(_slug, _sp) if _slug else "")
 CL, REF, SFX = os.path.join(ANIM, "flow", "clips"), os.path.join(ANIM, "ref-that"), os.path.join(ANIM, "sfx")
 shutil.copy(os.path.join(rd, "out", f"{_kb.get('nhan_giao', 'kol')} - tho.mp4"), keep)  # always start from tho.py's latest raw cut
@@ -134,8 +140,11 @@ cur = "base"
 for k, (kind, path, p, a, b) in enumerate(broll, 1):
     ln = b - a
     if kind == "clip":
+        if not WM:  # clean copy at native size in flow/sach/ (cached), then cut from it as before
+            tag = hashlib.md5(os.path.abspath(path).encode("utf-8")).hexdigest()[:6]
+            path = xoa(path, os.path.join(rd, "flow", "sach", f"xen-{os.path.splitext(os.path.basename(path))[0]}-{tag}.mp4"), XOA)
         ins += ["-ss", f"{p:.2f}", "-t", f"{ln:.3f}", "-i", path]
-        f.append(f"[{k}:v]scale=720:1280,{WM},{GRADE},fps=24,setsar=1,setpts=PTS-STARTPTS+{a:.3f}/TB[b{k}]")
+        f.append(f"[{k}:v]scale=720:1280,{WM + ',' if WM else ''}{GRADE},fps=24,setsar=1,setpts=PTS-STARTPTS+{a:.3f}/TB[b{k}]")
     else:
         z0, z1 = p; n = max(2, int(round(ln * 24)))
         ins += ["-loop", "1", "-t", f"{ln:.3f}", "-i", path]

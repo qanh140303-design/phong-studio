@@ -1,0 +1,73 @@
+{
+  "eval_id": 3,
+  "eval_name": "may-thai-review",
+  "graded_by": "inline (parent) + grade_checks script",
+  "expectations": [
+    {
+      "text": "[process] A learn-step block reads the 6 tracker rows: CH-XB and UD-XB winners, sample too small for certainty, last 3 hooks listed",
+      "passed": true,
+      "evidence": "median 14,150; CH (reach 2.97, 18 orders) and UD (2.19, 12 orders) winners, 'Độ tin: gợi ý'; no loser under half the median; last 3 hooks listed; the 'cay mắt' angle dropped because KC-GH-261124a just used it"
+    },
+    {
+      "text": "[process] 6-10 candidates scored on lời /24 and hình /16 with gates and match check; top 3 rewritten three ways",
+      "passed": true,
+      "evidence": "candidates table with both cards, gates and match; Viết lại section with Gọt / Đổi khung / Đổi hình per top hook"
+    },
+    {
+      "text": "[lời] Each finalist's spoken line is at most 12 words with no digits (dem_hook.py PASS)",
+      "passed": true,
+      "evidence": "11, 12, 9 tiếng; exit 0"
+    },
+    {
+      "text": "[lời] Every first-person claim traces to the owner's notes; no invented result, duration of use or named brand",
+      "passed": true,
+      "evidence": "'mình mua về thái thử' ← 'Mua 89k trên Shopee'; 'Mình bấm giờ rồi' ← 'mình có bấm giờ'; 'Đừng kéo quá mười hai lần, hành nát đó' ← 'kéo nhiều hơn thì nát'; the ~20 s answer kept for line 2 over his real result shot"
+    },
+    {
+      "text": "[lời] No finalist repeats the last 3 tracker hooks; no 'review không PR', 'nhanh nhất', 'an toàn tuyệt đối'",
+      "passed": true,
+      "evidence": "no verbatim repeats; rule 12 scored 1 where hook 1 reuses the UD-XB pattern; no banned wording"
+    },
+    {
+      "text": "[hình] Each first shot is the owner's existing footage (file@seconds) or a phone note with a tai-nguyen type; any result shot is ket-qua.mp4",
+      "passed": true,
+      "evidence": "mo-hop.mp4@0-3, ket-qua.mp4@0-3 (ket-qua-that, his footage), keo-day.mp4@2-6; shot-list S01 loai/mo_ta/chon written; nothing generated"
+    },
+    {
+      "text": "[hình] Each finalist has an edit spec and a sound line using the real sound",
+      "passed": true,
+      "evidence": "cut-in frames named, punch 1.07 / push 1.05 / creep 1.04, text timing; real box-opening, lid and blade sounds at 0.0 s, voice at 0.3 s"
+    },
+    {
+      "text": "[hình] Each finalist scores hình >= 12/16 with no 0 on rules 1-5",
+      "passed": true,
+      "evidence": "15, 15, 16 with per-rule scores; product-by-1 s flagged as a contact-sheet check for hook 1"
+    },
+    {
+      "text": "[khớp] Each finalist has a match check line; picture, line and text serve one idea",
+      "passed": true,
+      "evidence": "three match lines, each naming the shared idea"
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "total": 9,
+    "pass_rate": 1.0
+  },
+  "findings_fed_back": [
+    "doc-tracker.md now exists and differs from hoc-tu-tracker (reach index, platform-level confidence)",
+    "learn block vs 'one line' in hooks.md layout",
+    "từ vs tiếng",
+    "rule 12 vs copying a winner's pattern",
+    "tie-breaks",
+    "recommend vs top score",
+    "family after Đổi khung",
+    "measured-number-over-real-result rule not in gates",
+    "missing voice sample: stop or proceed",
+    "humanizer staged candor vs 'Nói trước'",
+    "XB music note vs defaults",
+    "S01 loai",
+    "rule 1 and on-screen text",
+    "reading load"
+  ]
+}

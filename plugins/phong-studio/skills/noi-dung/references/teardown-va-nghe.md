@@ -3,7 +3,7 @@
 > **Adapted for phong-studio (2026-12-02)** from the studio's content manual `02-content/CLAUDE.md` (variants, teardown, craft, Layout & SEO). Paths now point to the workspace (`san-pham/<slug>/…`, `results/…`, `kho-nhac/`, `_nganh-hang/`) and to the plugin (`${CLAUDE_PLUGIN_ROOT}/…`). Old agent names map to the room: Agent 1 = `nghien-cuu`, Agent 2 = `noi-dung`, Agent 3 = `bien-kich` (script) + `san-xuat-hinh` (assets), Agent 4 = `dung` (edit) + `dang-bai` (caption, tips, posting). Where this file and the skill's SKILL.md or the `quy-tac-nha` House rules differ, SKILL.md and the House rules win. Owner decision 26/10/2026 still applies: no ad disclosure and no AI label in anything delivered; the tips file only reminds the owner.
 
 ## The `variants` stage: hook variants (owner 26/10/2026)
-When the owner asks for N hook variants of a delivered video, write `chung/output/<slug>/variants.md`: N new hooks for the same video, each a different hook type from the hook scorecard in `teardown.md`, none repeating the current hook. Each has a spoken hook (≤ 12 words, about as long as the current one, within 0.5 s) that leads naturally into the line after the hook in script.md, an on-screen hook (≤ 7 words), a new caption first line, its scorecard total (≥ 18) and one line on why it could win. The humanizer and `loi-noi-viet` apply as for any spoken line; the House rules and the owner's decisions too (no ad or AI label line). A combined review follows before any voice is recorded.
+When the owner asks for N hook variants of a delivered video, write `san-pham/<slug>/noi-dung/variants.md` with `hook-viet` Job D: N new hooks for the same video, each a different hook type from the hook scorecard in `teardown.md`, none repeating the current hook. Each has a spoken hook (≤ 12 words, about as long as the current one, within 0.5 s) that leads naturally into the line after the hook in script.md, an on-screen hook (≤ 7 words), a new caption first line, its scores on `hook-viet`'s two cards (lời ≥ 18, hình ≥ 12) and one line on why it could win. The humanizer and `loi-noi-viet` apply as for any spoken line; the House rules and the owner's decisions too (no ad or AI label line). A combined review follows before any voice is recorded.
 
 ## The teardown stage
 **Read** (all in full): the brief `san-pham/<slug>/brief.md`; `san-pham/<slug>/nghien-cuu/<platform>/competitor-sheet.md` and every `top3/<ID>/` folder (`post.md`, `transcript.txt`, the `frames/`: look at each frame); `san-pham/<slug>/nghien-cuu/product-facts.md` and `photos/`; `.agents/product-marketing.md` if it exists; `${CLAUDE_PLUGIN_ROOT}/skills/nghien-cuu/references/viral/<platform>.md` for the scraped platform's hook, pacing and format norms; the voice pace in `giong-doc.md`.
@@ -12,8 +12,7 @@ When the owner asks for N hook variants of a delivered video, write `chung/outpu
 **Skills** (cite by path, install nothing):
 - `${CLAUDE_PLUGIN_ROOT}/skills/nghien-cuu/references/video-ad-analysis.md`: the teardown sheet for each post
 - `${CLAUDE_PLUGIN_ROOT}/skills/noi-dung/references/ugc-ad-structure.md`: the 5 UGC beats, to check the merged framework against
-- `.claude/skills/creative-mechanics`, `hook-tactics`, `hook-voice-patterns`: why each hook and each beat works
-- `.claude/skills/hook-writing`: for the options' hooks only
+- `${CLAUDE_PLUGIN_ROOT}/skills/hook-viet/SKILL.md`: every hook (the posts' hooks scored, the options' hooks written), with its references `creative-mechanics.md` (why each beat works), `hook-tactics.md`, `hook-voice-patterns.md`, `hook-writing.md` and `hook-bank-vn.md` in `hook-viet/references/`
 - Skip `copywriting-frameworks`, `creative-strategy-engine`, `ad-creative` and `content-angle-ranker` in this stage.
 
 **1. The teardown, one block per post.** Use the four parts the owner set, with the seconds of each:
@@ -27,11 +26,11 @@ When the owner asks for N hook variants of a delivered video, write `chung/outpu
 
 **2. One framework.** Merge the 3 into a single template for our video: beat · time window (the master runs 25–35 s) · the beat's job · rules (taken from what the winners share) · the slot for our product's fact or scene. Check it against the 5 beats of `ugc-ad-structure.md`, and say where the posts disagree and which way you went.
 
-**3. Hook scorecard.** Score the 3 posts' hooks with the 12-rule scorecard under "The hook" below (0–2 each, max 24), noting what scored and what didn't. Each option's hook must score at least 18.
+**3. Hook scorecard.** Score the 3 posts' hooks with `hook-viet`'s cards (`${CLAUDE_PLUGIN_ROOT}/skills/hook-viet/references/cham-diem.md`): Chấm lời, the 12-rule card (0–2 each, max 24), and Chấm hình (8 rules, max 16, from the `frames/`), noting what scored and what didn't. Each option's hook passes the gates and scores at least 18 (lời) and 12 (hình).
 
 **4. Options A, B and C** in `options.md`. All three follow the framework and differ in angle or hook type. For each:
 - title (≤ 8 words) and angle: what it takes from which post, and what it upgrades
-- hook: spoken line (≤ 12 words) · on-screen text (≤ 7 words) · opening visual · type (fear / curiosity / striking image) · scorecard total
+- hook: the `hook-viet` package: spoken line (≤ 12 words) · on-screen text (≤ 7 words) · first shot (prompt or filming note) · edit and first sound · type (fear / curiosity / striking image) and families (`hook_id`) · both scores
 - a timed beat outline (Time · Beat (Hook / Problem / Solution & Benefit / CTA) · the gist of the voice or text · scene), 25–35 s, timed at the approved voice's measured pace in `giong-doc.md`, or 3.7 tiếng/s for ElevenLabs v3 Vietnamese, net of pauses (count with `python -X utf8 ${CLAUDE_PLUGIN_ROOT}/scripts/content/kiem-tra-noi-dung.py`). No delivery notes: bien-kich writes those in script.md.
 - CTA and offer: only the real offer and its expiry from the brief, and the link mechanic (`[LINK]` until the owner sends the link)
 - scores, 1–5 each on one line: ease to replicate · proven reach (which post's numbers back it) · buying intent · compliance risk (reversed)
@@ -78,31 +77,10 @@ The craft below (insight, hook formulas, scorecard, show-don't-tell, honest CTA,
 - **Proof points:** 2–3, taken only from the brief (label facts, certifications, sold counts, ratings), each with its source.
 
 ### The hook (Điểm chạm 3 giây đầu)
-Formulas (use `hook-writing`, `hook-tactics`, `hook-voice-patterns`):
-- **Shocking problem** (nêu vấn đề gây sốc)
-- **A question that hits a nerve** (câu hỏi đánh trúng tâm lý)
-- **Value promise up front** (lời hứa giá trị ngay từ giây đầu)
-- **Objection as a question**: voice the doubt the customer already has, e.g. "…vậy sao vẫn cần thêm X?"
-- Curiosity gap · contrarian · POV · number/list · common mistake ("Sai lầm mà …") · visual pattern-interrupt
-
-Each hook has three parts:
-- the **spoken line** (≤ 12 words)
-- **on-screen text** (≤ 7 words, readable in 1 second)
-- the **opening visual** (what frame 1 shows)
-
-**Hook scorecard:** score each rule 0–2, for a maximum of 24. Keep only hooks scoring ≥ 18.
-1. Names the person or situation in the first 1.5 s.
-2. One idea only.
-3. The pain or desire is concrete: a moment, a number, an object.
-4. On-screen text reads in ≤ 1 s.
-5. Opens a loop that the video closes.
-6. Frame 1 matches the words (no logo intro, no slow fade).
-7. No brand name in the first second, unless the product *is* the hook.
-8. Uses the audience's own words, taken from Research's customer words.
-9. Delivers on its promise (no clickbait).
-10. Native to the platform's style.
-11. Compliant with the House rules.
-12. Different from the last 3 hooks posted (check the tracker).
+Moved to the `hook-viet` skill on 2026-12-02 (`${CLAUDE_PLUGIN_ROOT}/skills/hook-viet/SKILL.md`), which writes and scores the spoken line, the on-screen text and the first shot as one package:
+- The formulas that were listed here (shocking problem, a question that hits a nerve, value promise up front, objection as a question, curiosity gap, contrarian, POV, number/list, common mistake, visual pattern-interrupt) are mapped to families in `hook-viet/references/hook-bank-vn.md` §0.
+- The three parts (spoken line ≤ 12 words, on-screen text ≤ 7 words readable in 1 s, the opening visual) are the hook package, now with the first-shot prompt or filming note, the edit spec and the first sound.
+- The 12-rule hook scorecard (0–2 each, max 24, keep ≥ 18) is "Chấm lời" in `hook-viet/references/cham-diem.md`, next to "Chấm hình" (the first shot, max 16, keep ≥ 12) and the gates.
 
 ### Body: show, don't tell (Triển khai nội dung chính)
 - The framework comes from the teardown (Hook · Problem · Solution & Benefit · CTA), not from `copywriting-frameworks`.

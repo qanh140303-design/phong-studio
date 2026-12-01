@@ -122,7 +122,7 @@ const mins=s=>{const m=/(\d{1,2}):(\d{2})/.exec(s||'');return m?(+m[1])*60+(+m[2
 const dur=m=>m<60?`${m} phút`:`${Math.floor(m/60)} giờ${m%60?' '+(m%60)+' phút':''}`;
 const RANK={waiting_gate:4,blocked:3,running:2,idle:1};
 function pcolor(name,s){const k=s.products.findIndex(p=>name&&(p.product.startsWith(name)||name.startsWith(p.product)));return k===1?'var(--p2)':'var(--p1)'}
-function rosterOf(k){if(k==='ban')return {agent:'ban',label:'Bạn',role:'Gửi link sản phẩm, trả lời 4 cổng: chọn hướng, duyệt chi phí, xem bản dựng, duyệt đăng'};return D.roster.find(r=>r.agent===k)}
+function rosterOf(k){if(k==='ban')return {agent:'ban',label:'Bạn',role:'Gửi link sản phẩm, trả lời các cổng: tài nguyên (review), chọn hướng, duyệt chi phí, xem bản dựng, duyệt đăng'};return D.roster.find(r=>r.agent===k)}
 function group(k,s){if(k==='ban'){const n=s.gates.length;return {r:rosterOf(k),lanes:[],run:[],status:n?'waiting_gate':'idle',pct:0,top:{}}}
  const r=rosterOf(k),lanes=s.agents.filter(a=>a.agent===k);const top=lanes.reduce((b,a)=>RANK[a.status]>RANK[b.status]?a:b,lanes[0]||{status:'idle'});const run=lanes.filter(a=>a.status!=='idle');const pct=run.length?Math.round(run.reduce((x,a)=>x+(a.progress??0),0)/run.length):0;return {r,lanes,top,run,pct,status:top.status}}
 function build(){const room=$('room');NODES.forEach(k=>{const r=rosterOf(k);const b=document.createElement('button');b.type='button';b.className='desk n-'+k+' idle';b.dataset.a=k;b.innerHTML=`<span class="arch">${svg(k)}<span class="tag">Rảnh</span></span><span class="table"></span><span class="pb"><i style="width:0"></i></span><span class="nm">${E(r.label)}</span><span class="ln"><span class="dot" hidden></span><span class="tx">Sẵn sàng</span></span>`;room.appendChild(b);el[k]=b});

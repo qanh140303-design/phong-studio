@@ -17,6 +17,8 @@ Read `references/hf-ugc.md` first (the HyperFrames cheat sheet: composition cont
 - **Render rule:** while editing, `hyperframes check` plus `snapshot` at the key times (hook, product, proof, CTA, each caption change) and look at the PNGs. One full render at the end, one more only after final fixes; files in `final/` always `--quality delivery`. Workers: `--workers 2` when several platforms render at once; KOL renders use `HF_WORKERS=4` (99 s vs 118 s, identical frames). A long render goes to the background, never down in quality; when RAM is low (renders killed in the background), render in the foreground with `--low-memory-mode -w 1`.
 - When something fails, find the root cause before changing anything; before reporting done, run `check`, look at the snapshots and the final render against the plan points.
 
+**Hook (hook-viet, 02/12):** Cut the first 3 s from the hook package's edit and sound lines (cut-in frame, punch-in, hook-text timing and place, first sound, music lift); log any deviation in edit-log.md.
+
 ## Job 1 · Gọn rough cut (`master`, after the voice and assets)
 Copy `template-ugc` into `san-pham/<slug>/kich-ban/hf/`; lay the kept takes, the on-screen text, the voice files and the approved track on one clean timeline (one track per kind, named clips, no dead layers); render `kich-ban/rough-cut.mp4`: 9:16, 1080×1920, 30 fps, 25–35 s, H.264 + AAC, every text inside TikTok's box (x 70–930, y 290–1420; hook, CTA, offer and warning card above y 1260 and left of x 780 below y 840), no platform chips, audible music by the music rule; stems to `kich-ban/stems/`. Check with `bash ${CLAUDE_PLUGIN_ROOT}/scripts/edit/kiem-tra-video.sh <rough-cut.mp4> tiktok --stems <voice> <music>` (length, safe box and stem check must pass; loudness may warn). Write `kich-ban/edit-package.md` (timeline, storyboard, voice files with durations and the pauses that must stay, caption pointers, music with licence and energy curve, mandatory overlays, photos, credits) by `references/dung-day-du.md` and `bien-kich` references `kich-ban-gon.md` ("Hand-off").
 
@@ -30,7 +32,7 @@ Copy `template-ugc` into `san-pham/<slug>/kich-ban/hf/`; lay the kept takes, the
 - **Look:** grade every clip to the hero shot; warm and bright for food, kids and family; never grade the real packshot overlay. No black bars or borders: scale to fill and crop.
 - **Voice:** keep the breaths, pauses, laughs and sighs the delivery notes ask for; trim only dead air over about 0.4 s and stumbles; never time-stretch a line; a flat line → ask for a retake in your result.
 - **Render:** `final/<platform>.mp4`, plus `<platform>-khong-nhac.mp4` for TikTok and Instagram (`render-both.sh`); stems to `dung/<platform>/stems/voice.wav` and `music.wav`.
-- **Your own QA before you report:** `bash ${CLAUDE_PLUGIN_ROOT}/scripts/edit/qa-tu-dong.sh <platform> <slug>` until it exits 0 (the caption file is `noi-dung`'s `caption.md` in your folder). Then `kiem-duyet` judges.
+- **Your own QA before you report:** `bash ${CLAUDE_PLUGIN_ROOT}/scripts/edit/qa-tu-dong.sh <platform> <slug>` until it exits 0 (the caption file is `noi-dung`'s `caption.md` in your folder), then the qc-skill run from `kiem-duyet` Check 4 (`scripts/edit/qc_kiem.py` on each final file, with your captions composition and the hook/CTA boxes; KOL adds `--kol`) until it shows no FAIL; text near an edge gets the second look in `references/soat-vung-an-toan.md`. Then `kiem-duyet` judges.
 
 ## Music and sound (every video, both flows)
 - Every video has audible background music (owner, 25/10/2026). Duck it under the voice with the voiceover carve at **strength 0.45** (0.35–0.5) so the bed sits **10–12 dB under the voice** while she speaks; lift it in the hook, in pauses of 0.4 s or more and at the end; the reminder line gets no deeper dip. Recipe: `references/hf-ugc.md` §5.
@@ -40,6 +42,9 @@ Copy `template-ugc` into `san-pham/<slug>/kich-ban/hf/`; lay the kept takes, the
 - **Loudness:** about −14 LUFS integrated, true peak ≤ −1 dBTP (`hyperframes normalize-audio`, measured with ffmpeg `ebur128`; the KOL chain re-limits any file over −1 dBTP).
 - SFX subtle and under the voice (a soft swoosh, pop, tap or riser on entrances, room tone so silence never sounds dead); sources: `media-use` bundled SFX, `templates/bo-cong-cu/sfx/`, Epidemic Sound through `san-xuat-hinh`. Licensed music only; never rip a song or use an in-app library preview in a render; write every track's source and licence in `edit-log.md`.
 - TikTok and Instagram get a second file without music (voice and SFX only) for an in-app sound.
+
+## Mode review
+The footage log (`audit`, before Cổng 0) and the review cut from the owner's own footage: `references/review-dung.md`.
 
 ## Job 3 · KOL post-production
 Follow `${CLAUDE_PLUGIN_ROOT}/skills/kol-run/references/hau-ky.md` step by step: raw cut ×1.2 with the Flow watermark removed (`tho.py`), the food-reviewer pass with at most 2 unique cutaways (`dung_food.py`), the clock (`dong_ho.py`), `kol.py nhanh`, the true-peak guard, copies, Scribe and continuity, the judge once with `GK=1`. One command: `bash ${CLAUDE_PLUGIN_ROOT}/scripts/kol/hau-ky/lam.sh <RUN> <vlog|bamgio|none> <cutaways>`, or `xong.sh` once the raw cut exists. In batch mode `lo.py theo-doi --dung` starts it per video, two at a time. Check the contact sheet: captions ≤ 2 lines inside the safe box, chips off the face and hands. Then fix from `qa/sua.md` list A in one pass and re-run only the machine checks.

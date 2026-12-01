@@ -9,6 +9,11 @@
                npx cache, @hyperframes/core cho bo-cong-cu, mô hình mặt OpenCV, rồi hỏi khoá (không hiện ra màn hình).
   -SkipKeys    bỏ bước hỏi khoá (dùng khi Claude chạy script, vì Claude không gõ được vào ô nhập).
   -KeysOnly    chỉ hỏi khoá. Chạy trong cửa sổ PowerShell của bạn.
+  -Lama        (tuỳ chọn, chỉ khi bạn muốn) cài bộ LaMa cho xoa_wm.py vào <workspace>\.phong\venv-lama: torch CPU,
+               IOPaint 1.6.0 (Apache-2.0; cài --no-deps vì nó ghim Pillow 9.5, không có bản cho Python 3.12) và mô hình
+               big-lama.pt (~200 MB, tải một lần từ github.com/Sanster/models, có kiểm md5). Dùng để xoá viên "AI"
+               sạch hơn (~1-2 phút mỗi clip có viên). Không cài thì xoa_wm.py vẫn chạy bằng OpenCV. Cần -Workspace
+               hoặc biến PHONG_HOME. Kèm -CheckOnly thì chỉ báo đã cài hay chưa.
   Biến môi trường PHONG_SETUP_CHECKONLY=1 ép chế độ -CheckOnly (dùng cho test).
 
   Ghi chú Windows:
@@ -24,7 +29,8 @@ param(
     [switch]$CheckOnly,
     [string]$Workspace = "",
     [switch]$SkipKeys,
-    [switch]$KeysOnly
+    [switch]$KeysOnly,
+    [switch]$Lama
 )
 
 $ErrorActionPreference = 'Stop'
@@ -50,6 +56,10 @@ $WingetTools = @(
 $KeyFiles = [ordered]@{ 'ElevenLabs' = '.elevenlabs-key'; 'Higgsfield' = '.higgsfield-key' }
 $KeyEnvs = [ordered]@{ 'Gemini' = 'GEMINI_API_KEY'; 'ScrapeCreators' = 'SCRAPECREATORS_API_KEY' }
 $WorkspaceDirs = @('kol', 'san-pham', 'results', 'results\creative-tracker', 'kho-nhac', '_nganh-hang', '.phong')
+# -Lama: only what IOPaint's LaMa path imports (iopaint itself goes in with --no-deps; versions tested 02/12/2026)
+$LamaDeps = @('diffusers==0.27.2', 'huggingface-hub==0.25.2', 'transformers==4.44.2', 'peft==0.7.1', 'accelerate', 'einops',
+              'omegaconf', 'easydict', 'loguru', 'pydantic>=2.5.2', 'opencv-python-headless', 'safetensors', 'tqdm', 'yacs',
+              'piexif', 'typer', 'rich', 'Pillow')
 
 function Write-Step($text) { Write-Host ""; Write-Host "== $text" }
 function Write-Ok($text) { Write-Host "  [có]    $text" }
@@ -163,10 +173,43 @@ function New-Workspace($dir) {
     }
 }
 
+function Install-Lama($dir) {
+    $venv = Join-Path $dir '.phong\venv-lama'
+    $vpy = Join-Path $venv 'Scripts\python.exe'
+    $pt = Join-Path $venv 'torch\hub\checkpoints\big-lama.pt'
+    Write-Step "LaMa cho xoa_wm.py (tuỳ chọn) -> $venv"
+    if ($CheckOnly) {
+        if ((Test-Path $vpy) -and (Test-Path $pt)) { Write-Ok 'LaMa (venv + big-lama.pt)' }
+        else { Write-Miss 'LaMa (tuỳ chọn)  ->  setup.ps1 -Lama -Workspace <workspace>' }
+        return
+    }
+    $py0 = Find-Python
+    if (-not $py0) { Write-Miss 'chưa có Python 3.12'; return }
+    if (-not (Test-Path $vpy)) { Write-Do 'tạo venv riêng (không đụng Python chính)'; & $py0 -m venv $venv }
+    & $vpy -m pip install --upgrade pip
+    Write-Do 'torch + torchvision (bản CPU)'
+    & $vpy -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+    Write-Do 'IOPaint 1.6.0 (--no-deps) và các gói đường LaMa cần'
+    & $vpy -m pip install 'iopaint==1.6.0' --no-deps
+    & $vpy -m pip install @LamaDeps
+    Write-Do 'mô hình big-lama.pt (một lần, kiểm md5)'
+    $env:TORCH_HOME = Join-Path $venv 'torch'
+    $env:HF_HUB_OFFLINE = '1'; $env:TRANSFORMERS_OFFLINE = '1'; $env:HF_HUB_DISABLE_TELEMETRY = '1'
+    & $vpy -I -c "from iopaint.helper import download_model; from iopaint.model.lama import LAMA_MODEL_URL, LAMA_MODEL_MD5; print(download_model(LAMA_MODEL_URL, LAMA_MODEL_MD5))"
+    if (Test-Path $pt) { Write-Ok 'LaMa sẵn sàng: xoa_wm.py tự dùng cho viên "AI"' } else { Write-Miss 'big-lama.pt chưa tải được (chạy lại -Lama)' }
+}
+
 # ------------------------------------------------------------------ main
 if ($KeysOnly) {
     if ($CheckOnly) { Write-Host 'PHONG_SETUP_CHECKONLY/-CheckOnly: không hỏi khoá.'; exit 0 }
     Set-Keys
+    exit 0
+}
+
+if ($Lama) {
+    $lw = if ($Workspace) { $Workspace } elseif ($env:PHONG_HOME) { $env:PHONG_HOME } else { '' }
+    if (-not $lw -or -not (Test-Path $lw)) { Write-Host '-Lama cần -Workspace <thư mục workspace có sẵn> (hoặc biến PHONG_HOME).'; exit 1 }
+    Install-Lama (Resolve-Path $lw).Path
     exit 0
 }
 

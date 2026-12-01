@@ -1,0 +1,26 @@
+# Checking a faceless review (mode `review`): R1 on the script, R2 on the final video
+
+Extra checks for a review product, added to your Check 1 (combined script review) and Check 4 (final video). Design: `${CLAUDE_PLUGIN_ROOT}/skills/phong/references/review.md`. Same discipline as always: you judge, never fix; one fix list per check, every finding at once, as `[blocker|fix|nit] where: problem → fix (A or B, credits)`.
+
+**Not checked in this mode (owner, 02/12/2026): labels, disclosure, licences, permissions, papers.** The owner handles AI labels, copyright and paperwork himself. A missing AI or ad label, a missing reminder line, a music licence line, the category's papers or a usage-rights question is never a finding and never blocks. Skip those parts of `compliance-checker.md` and of Check 1 point 1 (the category gate's papers); keep its claim checks.
+
+**Read:** the brief (`## Ghi chú trải nghiệm (owner, <date>)` verbatim, `## Review (quyết định của owner)` with the Cổng 0 answers, price, voucher and expiry), `nghien-cuu/product-facts.md`, `kich-ban/script.md`, `kich-ban/shot-list.json`, `tai-nguyen.json` (`khop`: the source of every shot, `canh_ai`, `vi_pham`), and for R2 `kich-ban/edit-package.md` (per-shot sources and seconds) and the render.
+
+## R1 · The script (with Check 1, before any credit)
+1. **Every first-person line traces to his notes.** Make a table in `qa/review-script.md`: line → the note sentence it comes from. A line with no note (a duration, a result, a feeling, a comparison, a family member's reaction he never wrote) → blocker, A: cut it or turn it into a product fact from the facts file; if it matters, "Cần owner: thêm ghi chú".
+2. **Effects:** a health, beauty, weight or body effect is a blocker unless `product-facts.md` carries the same claim, even when his notes say it (House rule 1). Taste, smell, texture, ease, speed, packaging and delivery from his notes are fine. No "tốt nhất", "100%", "chữa", no other brand named.
+3. **Generated shots carry no proof.** For each shot whose source is `flow`, `higgsfield` or `ai` (script.md Source column, `khop` `canh_ai`), its line names the step or the product only. Proof wording over it ("đây là mình đang…", "nhìn nè", "thấy chưa", "kết quả nè", "sau khi dùng", "mình dùng thật") → blocker, A.
+4. **Results only from his own footage.** A result line sits over his `ket-qua-that` footage (source `owner`); with no such shot, no line about how it turned out. A generated `ket-qua-that`, before/after, or result shot in the plan → blocker (it should never pass `khop`: if it did, say so).
+5. **The match is clean:** `python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/tai_nguyen.py" khop <slug>` shows no `!!` line; his own footage covers at least half the runtime, unless the brief records that he accepted less at Cổng 0 (then a nit naming the share).
+6. **Money lines:** price, voucher and expiry word for word as the brief; `[LINK]` until his link is in the brief.
+
+## R2 · The final video (with Check 4, per platform, after `qa-tu-dong.sh`)
+1. **The product is identical to the real one.** For every generated shot (edit-package table, `canh_ai`): frames at its first, middle and last second next to the anchor photo and his footage (`ffmpeg -ss <t> -i <render> -frames:v 1 -vf scale=540:-2 f<N>.png`). Colour, label (text unchanged, or out of frame, or covered by the real packshot chip), shape, size against the hand, number of parts. Any difference → blocker: A (cover with the packshot chip, crop, or drop the shot and re-time) or B (one retake inside the Cổng 0 cap, with the fix sentence and its credits).
+2. **No faces.** A 2 fps sheet of the whole render (`ffmpeg -i <render> -vf "fps=2,scale=180:-2,tile=8x6" -frames:v 1 qa/review-<platform>-2fps.jpg`, more sheets for longer videos); look at mirrors, screens, glass, spoons, dark windows and the frame edges. When OpenCV and the YuNet model are installed (`.phong/moi-truong.txt`), a scratchpad scan with the detector `soat_clip.py` uses (a clear face at score ≥ 0.88) is a useful second pass; your eyes decide. A face or another person → blocker, A (crop, cover, or cut the seconds).
+3. **No other brands:** logos or packs of other brands on pots, cups, devices, bags, the screen → fix, A (crop or cover); a competitor named on screen or in the voice → blocker.
+4. **Claims on screen and in the voice** match script.md (qa-tu-dong.sh compares the captions word for word) and every claim stands on the facts or his notes (R1 table). The price chip matches the brief exactly, expiry included.
+5. **Generated shots in their place:** only in the gaps he approved; never under a result line or a first-person line (compare the edit-package times with script.md §1); none shows a result, a before/after or "đang dùng thật" proof. Wrong placement → blocker, A (re-time).
+6. **His footage first:** the edit-package table's real-footage share is still at least half the runtime (or what he accepted at Cổng 0).
+
+## Write-up
+Add a `## Review` section to `qa/review-script.md` (R1) and to `qa/final-<platform>.md` (R2) with the findings, the R1 trace table, and the generated-shot frame comparisons' paths. Report (terse): counts by severity, the blockers in one line each, the B total in credits, or "pass".

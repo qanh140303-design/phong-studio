@@ -1,0 +1,94 @@
+{
+  "_ve": "House QC rules for the vendored qc-skill (skills/qc-skill, kajisho5/qc-skill @ df73a07). Read by scripts/edit/qc_kiem.py, which merges 'chung' + 'nen_tang.<platform>' (+ 'kol.<platform>' with --kol) into one qc-skill request. Keys starting with _ are notes and are dropped before the request. The field names under tham_so, video, audio and subtitle are qc-skill's own (skills/qc-skill/src/qc_skill/rules.py, docs/checks.md); vung_chu is ours (text areas, px on 1080x1920, [x1, y1, x2, y2], a box must sit inside one of its role's rectangles). Every number comes from a house script or manual named in _nguon; none was set for this file. Change a number only where its source changes. The House rules (quy-tac-nha) win over everything here.",
+  "_chua_dat": "Not set, because no house number exists yet: subtitle word_boundary_tolerance_sec and max_uncovered_speech_sec, video black-frame limits, a minimum ink height for text_regions (the house sizes 64/68/72 px are font sizes, qc-skill measures ink height, so the two are not comparable), min_contrast_ratio (qc-skill's own default 4.5, WCAG AA, applies). The owner sets these after a few runs.",
+  "chung": {
+    "tham_so": {
+      "_nguon": "freeze: kiem-duyet/references/de-xuat-qa-video.md, 'Frozen picture' freezedetect=n=-60dB:d=0.5. Silence: dung/references/platform-tiktok.md and platform-instagram.md, silencedetect=n=-45dB:d=0.4.",
+      "freeze_noise_db": -60,
+      "freeze_min_duration_sec": 0.5,
+      "silence_threshold_db": -45,
+      "silence_min_duration_sec": 0.4
+    },
+    "video": {
+      "_nguon": "scripts/edit/kiem-tra-video.sh: 1080x1920, h264, 30 fps (29.9-30.1). Freeze: de-xuat-qa-video.md, 'any hit' fails; a planned still (end card, a 'xen' still, 'anh_tinh') is expected and is cleared by eye.",
+      "expected_width": 1080,
+      "expected_height": 1920,
+      "expected_codec": "h264",
+      "expected_frame_rate": 30,
+      "frame_rate_tolerance": 0.1,
+      "max_single_freeze_sec": 0.5
+    },
+    "audio": {
+      "_nguon": "scripts/edit/kiem-tra-video.sh and dung/references/platform-*.md: AAC 48 kHz, -14 LUFS integrated (+-1), true peak <= -1 dBTP. scripts/edit/kiem-tra-nhac.sh: the voice is never quiet for more than 3.0 s.",
+      "require_audio_stream": true,
+      "expected_sample_rate": 48000,
+      "integrated_loudness_target_lufs": -14,
+      "integrated_loudness_tolerance_lu": 1.0,
+      "max_true_peak_dbfs": -1.0,
+      "max_internal_silence_sec": 3.0
+    },
+    "subtitle": {
+      "_nguon": "dung/references/platform-*.md and house-ad-template.md: a caption chunk stays on screen at most 3.1 s, chunks never overlap. scripts/kol/kol.py caption_rows: a caption starts 0.05 s before its words, the first one at 0.0 s when the first word comes before 0.6 s, so no designed caption leads its words by more than 0.6 s.",
+      "max_cue_duration_sec": 3.1,
+      "allow_overlapping_cues": false,
+      "max_cue_lead_sec": 0.6
+    }
+  },
+  "nen_tang": {
+    "tiktok": {
+      "_nguon": "dung/references/platform-tiktok.md: captions <= 45 characters; load-bearing box x 70-930, y 290-1420; hook, CTA, offer and warning card end above y 1260 and stay left of x 780 below y 840.",
+      "subtitle": { "max_total_chars": 45 },
+      "vung_chu": {
+        "caption": [[70, 290, 930, 1420]],
+        "term": [[70, 290, 930, 1420]],
+        "hook": [[70, 290, 930, 840], [70, 290, 780, 1260]],
+        "cta": [[70, 290, 930, 840], [70, 290, 780, 1260]]
+      }
+    },
+    "facebook": {
+      "_nguon": "dung/references/platform-facebook.md: captions <= 40 characters; all text in the box x 70-930, y 290-1420.",
+      "subtitle": { "max_total_chars": 40 },
+      "vung_chu": {
+        "caption": [[70, 290, 930, 1420]],
+        "term": [[70, 290, 930, 1420]],
+        "hook": [[70, 290, 930, 1420]],
+        "cta": [[70, 290, 930, 1420]]
+      }
+    },
+    "instagram": {
+      "_nguon": "dung/references/platform-instagram.md: captions <= 45 characters; all text in the box x 70-930, y 290-1420.",
+      "subtitle": { "max_total_chars": 45 },
+      "vung_chu": {
+        "caption": [[70, 290, 930, 1420]],
+        "term": [[70, 290, 930, 1420]],
+        "hook": [[70, 290, 930, 1420]],
+        "cta": [[70, 290, 930, 1420]]
+      }
+    },
+    "threads": {
+      "_nguon": "dung/references/platform-threads.md: captions <= 36 characters; all text in the box x 70-930, y 290-1420.",
+      "subtitle": { "max_total_chars": 36 },
+      "vung_chu": {
+        "caption": [[70, 290, 930, 1420]],
+        "term": [[70, 290, 930, 1420]],
+        "hook": [[70, 290, 930, 1420]],
+        "cta": [[70, 290, 930, 1420]]
+      }
+    },
+    "youtube-shorts": {
+      "_nguon": "dang-bai/references/nen-tang/youtube-shorts.md: the TikTok cut's box and CTA band are the working assumption (Google's pixel margins not read). No caption limit of its own: TikTok's 45.",
+      "subtitle": { "max_total_chars": 45 },
+      "vung_chu": {
+        "caption": [[70, 290, 930, 1420]],
+        "term": [[70, 290, 930, 1420]],
+        "hook": [[70, 290, 930, 840], [70, 290, 780, 1260]],
+        "cta": [[70, 290, 930, 840], [70, 290, 780, 1260]]
+      }
+    }
+  },
+  "kol": {
+    "_nguon": "scripts/kol/kol.py PLAT: KOL captions <= 38 characters on TikTok and <= 36 on Facebook (two lines at 64 / 68 px).",
+    "tiktok": { "subtitle": { "max_total_chars": 38 } },
+    "facebook": { "subtitle": { "max_total_chars": 36 } }
+  }
+}

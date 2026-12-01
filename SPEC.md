@@ -81,6 +81,8 @@ From studio `workflow/`, `04-edit-video/scripts`, `04-edit-video/bo-cong-cu` (wi
 ## 6. Posting (`dang-bai`)
 Always: one posting pack per platform in `results/<platform>/…` (video, caption, tips, suggested time), a creative-tracker row, the phone page. After Cổng 4: if the Buffer MCP is connected (`.phong/config.json` buffer_connected), create scheduled posts (or drafts) for the approved platforms; otherwise push "ready to post by hand". Never post without Cổng 4. No ad or AI label on the video or caption; the tips file reminds the owner.
 
+**Weekly schedule (owner, 02/12/2026).** `/tuan`: the room drafts a week (default 7 × 3 posts; times and platform mix from `dang-bai` `references/nen-tang/lich-dang.md`), the owner approves it once (Cổng 1 + the week's credit budget as Cổng 2), then `scripts/lich_tuan.py` (`.phong/lich/<YYYY-Www>.json`) starts each slot when due (board jobs carry `due` + `slot`; earliest due first), and each evening at 20:00 Cổng 4 covers tomorrow's videos (`duyet_hang_ngay`, default true; false = schedule once the final check passes). Buffer schedules at the slot time; without it, a manual pack is pushed at the slot time. No label or permission gate: the owner switches on AI labels himself. Procedure: `skills/phong/references/lich-tuan.md`, `skills/dang-bai/references/lich-buffer.md`.
+
 ## 7. Board and phone
 - Terminal: `/phong` prints the board (agents, status, job, progress, ETA, waiting gates) from `board.py render`.
 - Phone: a claude.ai page per machine (created by `/phong-setup`, URL saved in config) with the same board; the conductor writes state with ArtifactData after each board change; the page's buttons write intake and gate answers, which the conductor reads on a 5-minute CronCreate check.

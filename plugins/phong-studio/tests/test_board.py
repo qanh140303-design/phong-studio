@@ -416,6 +416,11 @@ class TestOutput(BoardTestCase):
         self.assertFalse(lock.exists())
         self.assertEqual(len(board.load(self.home)["jobs"]), 1)
 
+    def test_lock_name_is_configurable(self):
+        with board._lock(self.home, name="lich.lock"):
+            self.assertTrue(Path(self.home, ".phong", "lich.lock").exists())
+        self.assertFalse(Path(self.home, ".phong", "lich.lock").exists())
+
     def test_workspace_found_from_subfolder(self):
         os.environ.pop("PHONG_HOME")
         Path(self.home, ".phong").mkdir()
@@ -427,6 +432,171 @@ class TestOutput(BoardTestCase):
             self.assertEqual(eta.workspace().resolve(), Path(self.home).resolve())
         finally:
             os.chdir(cwd)
+
+
+class TestYoutube(BoardTestCase):
+    """YouTube Shorts: optional platform, borrows a free dung lane, short seeds and its own ETA history."""
+
+    def test_youtube_borrows_a_free_dung_lane(self):
+        self.assertIn("youtube", board.PLATFORMS)
+        self.assertNotIn("youtube", self.st["agents"]["dung"]["lanes"])  # still 4 lanes (spec)
+        board.add_job(self.st, "a", "edit", platforms="tiktok")
+        board.add_job(self.st, "a", "edit", platforms="youtube")
+        nxt = {n["id"]: n["lane"] for n in board.next_assignments(self.st)}
+        self.assertEqual(nxt["a-edit-tiktok"], "tiktok")
+        self.assertIn(nxt["a-edit-youtube"], board.DUNG_LANES)
+        self.assertNotEqual(nxt["a-edit-youtube"], "tiktok")
+        j = board.start_job(self.st, "a-edit-youtube")
+        self.assertEqual(j["etaMin"], eta.YOUTUBE_SEED["edit"])
+
+    def test_youtube_history_is_separate(self):
+        board.add_job(self.st, "a", "edit", platforms="youtube")
+        board.start_job(self.st, "a-edit-youtube")
+        self.at(9)
+        board.finish_job(self.st, "a-edit-youtube", self.home)
+        self.assertEqual(eta.load_history(self.home)[-1]["platform"], "youtube")
+        self.assertEqual(eta.unit_minutes("edit", "gon", self.home, platform="youtube"), (9.0, "history:1"))
+        self.assertEqual(eta.unit_minutes("edit", "gon", self.home), (20.0, "seed"))  # TikTok & co. untouched
+        self.assertEqual(eta.estimate("edit", "gon", 2, self.home, names=["tiktok", "youtube"]), 29.0)
+        self.assertEqual(eta.estimate("script", "gon", 2, self.home, names=["tiktok", "youtube"]), 15.0)
+        jobs = board.plan_product(self.st, "p", "P", "gon", "tiktok,youtube")
+        self.assertIn("p-posting-youtube", [x["id"] for x in jobs])
+
+
+class TestDue(BoardTestCase):
+    """Weekly schedule: jobs carry a deadline (due) and a slot; the queue goes by due date first."""
+
+    def due(self, hours: float) -> str:
+        return (T0 + timedelta(hours=hours)).isoformat()
+
+    def test_queue_orders_by_due_earliest_first(self):
+        board.add_job(self.st, "a", "research")                         # no due: after every due job
+        board.add_job(self.st, "b", "research", due=self.due(30), slot="2026-W50/T3-1")
+        board.add_job(self.st, "c", "research", due=self.due(6), slot="2026-W50/T2-1")
+        self.assertEqual([j["id"] for j in board._queue_order(self.st)], ["c-research", "b-research", "a-research"])
+        nxt = board.next_assignments(self.st)
+        self.assertEqual([n["id"] for n in nxt], ["c-research", "b-research"])  # 2 lanes, 2 products in flight
+
+    def test_due_ties_and_no_due_keep_current_order(self):
+        board.add_job(self.st, "new", "script")
+        board.add_job(self.st, "old", "research")
+        board.start_job(self.st, "old-research")
+        self.at(5)
+        board.finish_job(self.st, "old-research", self.home)
+        board.add_job(self.st, "old", "script")
+        self.assertEqual(board.next_assignments(self.st)[0]["id"], "old-script")  # in flight first, as before
+        d = self.due(10)
+        board.add_job(self.st, "x", "teardown", due=d)
+        board.add_job(self.st, "y", "teardown", due=d)
+        order = [j["id"] for j in board._queue_order(self.st)]
+        self.assertEqual(order[:2], ["x-teardown", "y-teardown"])                 # same due: arrival order
+        self.assertEqual(order[2:], ["old-script", "new-script"])
+
+    def test_due_beats_resumed_job(self):
+        board.add_job(self.st, "a", "script")
+        board.start_job(self.st, "a-script")
+        self.at(3)
+        board.gate_job(self.st, "a-script", 2)
+        board.add_job(self.st, "b", "script")
+        board.start_job(self.st, "b-script")
+        self.at(5)
+        board.pass_gate(self.st, "a-script")                                     # resume, lane taken: queued
+        board.add_job(self.st, "a", "script", due=self.due(2))
+        self.assertEqual(board._queue_order(self.st)[0]["id"], "a-script-2")
+
+    def test_plan_carries_due_slot_and_keeps_listed_gates(self):
+        jobs = board.plan_product(self.st, "mien-ga-0812-2", "Miến gà", "kol", "tiktok", skip="bible,facts",
+                                  gates="4", due=self.due(30), slot="2026-W50/T3-2")
+        self.assertTrue(all(j["due"] == board._iso(T0 + timedelta(hours=30)) for j in jobs))
+        self.assertTrue(all(j["slot"] == "2026-W50/T3-2" for j in jobs))
+        self.assertEqual({j["stage"]: j["gateAfter"] for j in jobs if j.get("gateAfter")}, {"posting": "4"})
+        none = board.plan_product(self.st, "z", "Z", "gon", "tiktok", gates="none")
+        self.assertFalse(any(j.get("gateAfter") for j in none))
+        with self.assertRaises(board.BoardError):
+            board.plan_product(self.st, "w", "W", "gon", "tiktok", gates="5")
+        with self.assertRaises(board.BoardError):
+            board.add_job(self.st, "w", "research", due="thứ hai")
+
+    def test_view_and_render_show_slot_and_lateness(self):
+        # gon chain without research/trend/teardown = 145 min of seeds; a 2-hour deadline is 25 min late
+        board.plan_product(self.st, "p", "P", "gon", "tiktok", skip="research,trend,teardown", gates="4",
+                           due=self.due(2), slot="2026-W50/T2-1")
+        board.add_job(self.st, "q", "research")                                   # no due
+        v = board.view(self.st, self.home)
+        prod = next(p for p in v["products"] if p["slug"] == "p")
+        self.assertEqual((prod["slot"], prod["lateMin"]), ("2026-W50/T2-1", 25))
+        self.assertIn("trễ 25 phút so với hạn 11:00", prod["lateLabel"])
+        self.assertIsNone(next(p for p in v["products"] if p["slug"] == "q")["due"])
+        first = v["queue"][0]
+        self.assertEqual((first["id"], first["lateMin"]), ("p-script", 0))
+        self.assertEqual(first["lateLabel"], "kịp hạn 11:00")
+        out = board.render(self.st, self.home)
+        self.assertIn("lịch 2026-W50/T2-1, trễ 25 phút so với hạn 11:00", out)
+        board.start_job(self.st, "p-script")
+        self.at(150)                                                              # running past its due
+        row = next(r for r in board.view(self.st, self.home)["agents"] if r["job"] == "p-script")
+        self.assertGreater(row["lateMin"], 0)
+        self.assertIn("trễ", board.render(self.st, self.home))
+
+    def test_cli_due_options_and_due_command(self):
+        code, out = self.cli("plan", "--slug", "p", "--product", "P", "--mode", "gon", "--platforms", "tiktok",
+                             "--skip", "research,trend,teardown", "--gates", "4", "--due", "2026-12-07T18:00",
+                             "--slot", "2026-W50/T3-1")
+        self.assertEqual(code, 0)
+        ids = json.loads(out)
+        self.assertIn("p-posting-tiktok @Cổng 4", ids)
+        self.assertNotIn("p-master @Cổng 3", ids)
+        code, out = self.cli("add", "--slug", "p", "--stage", "hooks", "--due", "2026-12-06T18:00")
+        self.assertEqual(json.loads(out)["due"][:16], "2026-12-06T18:00")
+        code, out = self.cli("due", "--slug", "p", "--at", "2026-12-08T18:00", "--slot", "2026-W50/T4-1")
+        moved = json.loads(out)
+        self.assertTrue(all(m["due"].startswith("2026-12-08T18:00") and m["slot"] == "2026-W50/T4-1" for m in moved))
+        code, out = self.cli("export")
+        self.assertEqual(json.loads(out)["queue"][0]["slot"], "2026-W50/T4-1")
+
+
+class TestReviewMode(BoardTestCase):
+    def test_plan_review_stages_agents_and_gates(self):
+        jobs = board.plan_product(self.st, "mien-ga", "Miến gà", "review", "tiktok")
+        ids = [j["id"] for j in jobs]
+        self.assertEqual(ids[:9], ["mien-ga-facts", "mien-ga-trend-tiktok", "mien-ga-audit", "mien-ga-shot-plan",
+                                   "mien-ga-script", "mien-ga-review", "mien-ga-voice", "mien-ga-gap-shots",
+                                   "mien-ga-master"])
+        by = {j["id"]: j for j in jobs}
+        self.assertEqual([by[i]["agent"] for i in ("mien-ga-audit", "mien-ga-shot-plan", "mien-ga-gap-shots",
+                                                   "mien-ga-master")], ["dung", "bien-kich", "san-xuat-hinh", "dung"])
+        self.assertEqual({j["id"]: j["gateAfter"] for j in jobs if j.get("gateAfter")},
+                         {"mien-ga-shot-plan": "0", "mien-ga-review": "2", "mien-ga-master": "3",
+                          "mien-ga-posting-tiktok": "4"})
+        self.assertEqual(board.GATES["0"], "Cổng 0 · Tài nguyên")
+
+    def test_cong_0_round_a_parks_the_audit_then_queues_it_fresh(self):
+        board.plan_product(self.st, "mien-ga", "Miến gà", "review", "tiktok", skip="trend")
+        a = board.gate_job(self.st, "mien-ga-audit", "0", note="chờ bạn gửi tài nguyên")
+        self.assertEqual((a["status"], a["gate"], a["startedAt"]), ("waiting_gate", "Cổng 0 · Tài nguyên", None))
+        self.assertEqual([n["id"] for n in board.next_assignments(self.st)], ["mien-ga-facts"])
+        board.start_job(self.st, "mien-ga-facts", home=self.home)
+        self.at(120)
+        board.pass_gate(self.st, "mien-ga-audit", "đã gửi")
+        self.assertEqual((a["status"], a.get("resume")), ("queued", False))
+        board.finish_job(self.st, "mien-ga-facts", self.home)
+        self.assertEqual([n["id"] for n in board.next_assignments(self.st)], ["mien-ga-audit"])
+        board.start_job(self.st, "mien-ga-audit", home=self.home)
+        self.at(135)
+        board.finish_job(self.st, "mien-ga-audit", self.home)
+        rows = [r for r in eta.load_history(self.home) if r["stage"] == "audit"]
+        self.assertAlmostEqual(rows[0]["minutes"], 15.0)  # owner time at the gate is not work time
+        self.assertEqual(board.get_job(self.st, "mien-ga-shot-plan")["status"], "queued")
+
+    def test_gates_filter_keeps_cong_0_and_gap_shots_queue_last(self):
+        jobs = board.plan_product(self.st, "r", "R", "review", "tiktok", gates="0,4")
+        self.assertEqual({j["gateAfter"] for j in jobs if j.get("gateAfter")}, {"0", "4"})
+        self.assertEqual(board._gate_set("none"), set())
+        board.add_job(self.st, "k", "flow-clips", mode="kol")
+        gap = board.add_job(self.st, "r", "gap-shots", agent="san-xuat-hinh")
+        order = [j["id"] for j in board._queue_order(self.st) if j["agent"] == "san-xuat-hinh"]
+        self.assertEqual(order[-1], gap["id"])
+        self.assertLess(order.index("k-flow-clips"), order.index(gap["id"]))
 
 
 if __name__ == "__main__":

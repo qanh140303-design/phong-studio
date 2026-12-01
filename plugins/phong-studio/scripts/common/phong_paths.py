@@ -30,6 +30,23 @@ CONFIG_DEFAULTS = {
     "board_url": "",
     "buffer_connected": False,
     "chrome_profile_note": "",
+    # weekly schedule (scripts/lich_tuan.py, skills/phong/references/lich-tuan.md)
+    "lich_khung_gio": ["12:00", "19:30", "21:15"],  # default posting times (skills/dang-bai/references/nen-tang/lich-dang.md)
+    "bai_moi_ngay": 3,             # posts per day in a new week (the first N times above)
+    "lich_han_gio": "18:00",       # a slot's video must be ready by this time the evening before it posts
+    "lich_gio_cong4": "20:00",     # the nightly Cổng 4 batch: tomorrow's videos go to the owner at this time
+    "duyet_hang_ngay": True,       # True: the owner approves tomorrow's videos each evening (Cổng 4) before scheduling;
+                                   # False: the week approval counts as Cổng 4, schedule once kiem-duyet passes the final check
+    "lich_url": "",                # the weekly-schedule phone page (templates/phone-board/lich-tuan.html)
+    # mode review (scripts/tai_nguyen.py, skills/phong/references/review.md)
+    "nhac_tai_nguyen_sau_gio": 12, # hours after the resource ask (or the last reminder) before one reminder push
+    "nhac_tai_nguyen_toi_da": 2,   # reminders per ask; then the gate just waits at "Chờ bạn"
+    "gio_yen_lang": "22-7",        # no reminder push from 22:00 to 07:00 ("" = any time)
+    "gia_credit": {},              # override the Cổng 0 estimates: flow_clip, flow_anh, higgs_anh, higgs_giay, lam_lai
+    "review_giong": "ai",          # the review voice: "ai" = the approved ElevenLabs voice (giong-doc.md); "tu-thu" = he records it
+    "review_ty_le_toi_thieu": 0.5, # below this share of his own footage, khop warns: offer "Tôi quay thêm" or the Gọn mode
+    # platforms a new week (and a plan without platforms) uses; add "youtube" to switch YouTube Shorts on
+    "nen_tang_mac_dinh": ["tiktok", "facebook", "instagram", "threads"],
 }
 
 

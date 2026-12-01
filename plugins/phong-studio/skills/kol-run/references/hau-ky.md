@@ -36,8 +36,16 @@ Run as soon as Flow delivers `flow/clips/canh-N.mp4`:
 ## 2 · Raw cut and speed
 
 `HE_SO=1.2 python -X utf8 ${CLAUDE_PLUGIN_ROOT}/scripts/kol/hau-ky/tho.py <RUN>`
-- Fixed ×1.2 speed (owner 01/12: ×1.3 was "nhanh quá"), picture and voice together (`setpts` + `atempo`), Flow watermark removed with `delogo` at 720×1280.
+- Fixed ×1.2 speed (owner 01/12: ×1.3 was "nhanh quá"), picture and voice together (`setpts` + `atempo`), Flow watermark removed by `xoa_wm.py` (below).
 - Writes `flow/scene.mp4` (edit source) and `out/<label> - tho.mp4` (send to the owner first for Huyền runs), plus per-clip Scribe transcripts in `qa/tho/stt-N.json`.
+
+### Flow watermark (`xoa_wm.py`, 02/12)
+- `tho.py`, `dung_food.py` (cutaway clips) and `ghep_trend.py` clean every Flow clip at its own size before any scaling or speed change. Clean copies go to `flow/sach/` (cached); `flow/sach/xoa-wm.json` says what was done to each clip.
+- Default `auto`: Flow's sparkle is a flat white overlay at 29 % opacity on the same pixels in every clip, so the blend is inverted with the map in `scripts/kol/hau-ky/wm/` and the real pixels come back, with no blur. The old `delogo` box smeared the whole corner.
+- Veo often copies the Gemini sparkle that a Nano Banana start image carries, about 5 px under Flow's (49 of 76 studio clips). `auto` tracks that copy, inverts it per frame and inpaints its 2-px rim. A faint soft patch can stay where the copy was strong. The grey "AI" pill (only from start images that carry it) is inpainted: OpenCV by default, or LaMa if the optional engine is installed (`setup.ps1 -Lama`). LaMa is much cleaner but takes about 1–2 min per pill clip.
+- If a step fails, the tool falls back to `inpaint` (exact shape) and then to the old `delogo` boxes, so a run never stops. Force a method with `XOA_WM=auto|unblend|inpaint|delogo|tat`, or per product with `kho_xen.delogo` in `san-pham.json`: a method name, or an ffmpeg filter string to get the old in-graph filter.
+- To run it by hand: `python -X utf8 ${CLAUDE_PLUGIN_ROOT}/scripts/kol/hau-ky/xoa_wm.py <clip> [out.mp4]`.
+- Clean start images give the cleanest clips. A start image that still shows Gemini's sparkle or a pill puts a copy into the clip, and the tool can only approximate the pixels under that copy.
 
 ## 3 · Food-reviewer pass
 

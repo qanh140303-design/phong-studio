@@ -63,6 +63,8 @@ Lệnh của plugin có tiền tố `phong-studio:`. Gõ `/video` rồi chọn `
 
 - `/phong-studio:video <link sản phẩm> [tiktok facebook instagram threads]`: làm video Gọn cho một sản phẩm.
 - `/phong-studio:kol <nhân vật> <link…> [aff] [tiktok|facebook] [nhãn]`: làm video KOL với một nhân vật.
+- `/phong-studio:tuan [2026-W50]`: lên lịch đăng cả tuần (mặc định 7 ngày, mỗi ngày 3 bài). Phòng soạn trước góc quay và hook cho từng bài, bạn duyệt một lần, rồi phòng làm dần từng video. Mặc định mỗi tối 20:00 phòng gửi bạn video của ngày mai để duyệt (Cổng 4); duyệt xong phòng lên lịch trên Buffer, chưa có Buffer thì tới giờ đăng phòng gửi gói đăng tay. Muốn bỏ bước duyệt hằng tối, đặt `"duyet_hang_ngay": false` trong `.phong/config.json`: video qua vòng kiểm duyệt cuối là được lên lịch luôn. YouTube Shorts tắt sẵn; muốn đăng thêm Shorts thì nói với phòng, hoặc thêm `"youtube"` vào `"nen_tang_mac_dinh"` trong `.phong/config.json`.
+- `/phong-studio:review <link hoặc tên sản phẩm> [nền tảng…]`: làm video review không lộ mặt từ video và ảnh bạn tự quay. Phòng gửi bạn danh sách cảnh cần quay trước (Cổng 0 · Tài nguyên), thiếu cảnh nào thì hỏi bạn quay thêm hay dựng bằng Flow hoặc Higgsfield. Bạn gửi file thẳng trong chat.
 - `/phong-studio:phong`: xem bảng việc. Bảng cho biết agent nào đang làm gì, tiến độ, giờ xong dự kiến, cổng nào đang chờ bạn. Bạn cũng trả lời cổng ở đây, ví dụ `/phong-studio:phong Cổng 1: B`.
 - Trang điện thoại: `/phong-studio:phong-setup` tạo một trang claude.ai cho mỗi máy. Trang hiện cùng bảng đó và có nút để gửi việc hoặc trả lời cổng. Phòng xem trang này 5 phút một lần.
 
@@ -101,4 +103,5 @@ Giờ xong dự kiến lấy trung vị của 5 lần làm gần nhất cùng b�
 - Kiểm tra plugin: `claude plugin validate .` và `claude plugin validate ./plugins/phong-studio`.
 - Chạy thử một phiên mà không cài: `claude --plugin-dir ./plugins/phong-studio`.
 - Test bảng việc: `python -m unittest discover -s plugins/phong-studio/tests -p "test_board.py"`.
+- Test lịch tuần: `python -X utf8 -m unittest discover -s plugins/phong-studio/tests -p "test_lich_tuan.py"`.
 - Kiểm tra máy mà không cài gì: `powershell -ExecutionPolicy Bypass -File plugins/phong-studio/setup/setup.ps1 -CheckOnly -Workspace <thư mục>`.

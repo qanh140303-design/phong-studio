@@ -11,13 +11,18 @@ take other work, and goes back to running (or to the front of the queue) when th
 At most 2 products are in flight (config "max_products" in .phong/config.json can change it).
 
 Commands (all print JSON unless noted):
-  plan    --slug S --product "Tên" --mode gon|kol --platforms tiktok,facebook [--skip bible,trend]
+  plan    --slug S --product "Tên" --mode gon|kol|review --platforms tiktok,facebook [--skip bible,trend]
+          [--gates 4|none] [--due ISO] [--slot 2026-W50/T2-1]
                                              queue the standard flow (FLOWS) with its gate stops
-  add     --slug S --stage ST [--product P --mode M --platforms a,b --agent A --after ID,ID|prev --note N]
+                                             (--gates keeps only the listed gate stops; weekly schedule)
+  add     --slug S --stage ST [--product P --mode M --platforms a,b --agent A --after ID,ID|prev --note N
+          --due ISO --slot X]
+  due     --slug S --at ISO|none [--slot X]  set the deadline (and slot) of every unfinished job of a product
   start   ID [--force]                       queued -> running (checks deps, lane, product limit)
   start   --slug S --stage ST [...add opts]  add and start in one go
   progress ID PCT [--note N]
-  gate    ID 1|2|3|4|"Cổng …" [--note N]     -> waiting_gate (Chờ bạn)
+  gate    ID 0|1|2|3|4|"Cổng …" [--note N]   -> waiting_gate (Chờ bạn); 0 = Cổng 0 · Tài nguyên (mode review);
+                                             a job gated before it ever started goes back to the queue fresh
   gate    ID --pass [--answer A]             gate answered: back to running, or front of the queue
   finish  ID [--skip-gate]                   -> done, or waiting_gate when planned with a gate stop
   block   ID --reason R  /  unblock ID       -> blocked / back to the queue
@@ -27,6 +32,10 @@ Commands (all print JSON unless noted):
   render                                     the board as a Vietnamese terminal table (text)
   init                                       create an empty .phong/board.json (setup)
   export  [--out FILE] [--artifact-doc]      JSON for the phone board page (bang/hien-tai; skills/phong/references/van-hanh.md)
+
+Deadlines (weekly schedule, scripts/lich_tuan.py): a job may carry `due` (ISO time its product must be ready by) and
+`slot` (the schedule slot, "2026-W50/T2-1"). The queue takes jobs with a due date first, earliest first, then the
+usual order (resumed jobs, products in flight, arrival). render/export show the slot and how late a job is.
 """
 from __future__ import annotations
 
@@ -44,7 +53,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import eta as eta_mod  # noqa: E402
 
-PLATFORMS = ["tiktok", "facebook", "instagram", "threads"]
+DUNG_LANES = ["tiktok", "facebook", "instagram", "threads"]
+# YouTube Shorts ("youtube"): optional, off by default (config nen_tang_mac_dinh). Its edit is mostly a re-export of the
+# 9:16 cut (skills/dang-bai/references/nen-tang/youtube-shorts.md), so its jobs borrow any free dung lane; short seeds in eta.py.
+OPTIONAL_PLATFORMS = ["youtube"]
+PLATFORMS = DUNG_LANES + OPTIONAL_PLATFORMS
 
 # Section 3 of SPEC: capacities. dung has one lane per platform.
 AGENTS: dict[str, dict] = {
@@ -53,15 +66,16 @@ AGENTS: dict[str, dict] = {
     "bien-kich":     {"role": "Viết kịch bản và lời thoại tiếng Việt, kế hoạch giọng đọc", "label": "Biên kịch",     "lanes": ["1"]},
     "kiem-duyet":    {"role": "Chấm độc lập: luật, claim, lời nói, khung hình, video cuối; ra 1 danh sách sửa", "label": "Kiểm duyệt",    "lanes": ["1"]},
     "san-xuat-hinh": {"role": "Hồ sơ nhân vật, ảnh khởi đầu, quay clip Flow, hình Higgsfield (1 việc một lúc)", "label": "Sản xuất hình", "lanes": ["1"]},
-    "dung":          {"role": "Hậu kỳ và dựng từng nền tảng: nhạc, chữ, âm lượng, xuất file", "label": "Dựng",          "lanes": list(PLATFORMS)},
+    "dung":          {"role": "Hậu kỳ và dựng từng nền tảng: nhạc, chữ, âm lượng, xuất file", "label": "Dựng",          "lanes": list(DUNG_LANES)},
     "dang-bai":      {"role": "Gói đăng, Cổng 4, lên lịch Buffer hoặc gửi gói đăng tay, ghi bảng theo dõi", "label": "Đăng bài",      "lanes": ["1"]},
 }
 MAX_PRODUCTS = 2
 STATUSES = ("queued", "running", "waiting_gate", "done", "blocked")
 STATUS_VI = {"idle": "Rảnh", "running": "Đang làm", "waiting_gate": "Chờ bạn",
              "blocked": "Kẹt", "queued": "Chờ lượt", "done": "Xong"}
-MODE_VI = {"gon": "Gọn", "kol": "KOL"}
+MODE_VI = {"gon": "Gọn", "kol": "KOL", "review": "Review"}
 GATES = {
+    "0": "Cổng 0 · Tài nguyên",
     "1": "Cổng 1 · Chọn hướng",
     "2": "Cổng 2 · Duyệt chi phí",
     "3": "Cổng 3 · Xem bản dựng",
@@ -75,7 +89,8 @@ DELIVERABLE = {"facts": "Thông tin SP", "research": "Thông tin SP", "trend": "
                "voice": "Giọng đọc", "bible": "Hồ sơ nhân vật", "start-images": "Ảnh khởi đầu", "frame-check": "Khung đạt",
                "flow-clips": "Clip Flow", "clip-check": "Clip đạt", "assets": "Clip Higgsfield", "master": "Bản master",
                "post": "Bản hậu kỳ", "edit": "Video dựng", "variants": "Biến thể", "final-check": "Danh sách sửa",
-               "fix": "Video đã sửa", "caption": "Caption + mẹo", "posting": "Gói đăng"}
+               "fix": "Video đã sửa", "caption": "Caption + mẹo", "posting": "Gói đăng", "lich": "Lịch tuần",
+               "audit": "Tài nguyên đã tag", "shot-plan": "Danh sách cảnh", "gap-shots": "Cảnh bù"}
 FLOW_KEEP = 60
 
 
@@ -98,7 +113,13 @@ FLOWS = {
             "edit*", "final-check*", "fix*", "caption*", "posting*@4"],
     "kol": ["bible", "facts", "script", "review", "start-images", "frame-check@1", "flow-clips", "clip-check@3",
             "post", "final-check*", "fix*", "caption*", "posting*@4"],
+    # faceless review (skills/phong/references/review.md): the audit waits at Cổng 0 for the owner's files from intake
+    # (`gate <slug>-audit 0`), the shot plan stops at Cổng 0 with the gaps; gap-shots is dropped when nothing is generated.
+    "review": ["facts", "trend*", "audit", "shot-plan@0", "script", "review@2", "voice", "gap-shots", "master@3",
+               "edit*", "final-check*", "fix*", "caption*", "posting*@4"],
 }
+# Per-mode agent for a stage whose default agent (eta.STAGES) differs in that mode: the review cut is dung's.
+FLOW_AGENTS = {"review": {"master": "dung"}}
 
 # ArtifactData collections of the phone board page (contract: skills/phong/references/van-hanh.md):
 # "bang"/"hien-tai" = this export (+ capNhat); "tra-loi" = owner answers written by the page.
@@ -192,10 +213,10 @@ def save(st: dict, home=None) -> None:
 
 
 @contextlib.contextmanager
-def _lock(home=None, timeout: float = 15.0, stale: float = 60.0):
+def _lock(home=None, timeout: float = 15.0, stale: float = 60.0, name: str = "board.lock"):
     d = phong_dir(home)
     d.mkdir(parents=True, exist_ok=True)
-    lock = d / "board.lock"
+    lock = d / name
     t0 = time.monotonic()
     while True:
         try:
@@ -211,7 +232,7 @@ def _lock(home=None, timeout: float = 15.0, stale: float = 60.0):
             except OSError:
                 pass
             if time.monotonic() - t0 > timeout:
-                raise BoardError("Bảng đang bị khoá (board.lock). Thử lại sau.")
+                raise BoardError(f"Bảng đang bị khoá ({name}). Thử lại sau.")
             time.sleep(0.05)
     try:
         yield
@@ -283,15 +304,39 @@ def _platform_list(p) -> list[str]:
     return [x.strip().lower() for x in p if x and x.strip()]
 
 
+def _norm_due(due) -> str | None:
+    """An ISO deadline (string or datetime) in local time with offset; None/""/"none" clears it."""
+    if due is None or (isinstance(due, str) and due.strip().lower() in ("", "none", "khong")):
+        return None
+    try:
+        dt = due if isinstance(due, datetime) else datetime.fromisoformat(str(due).strip())
+    except ValueError:
+        raise BoardError(f"Hạn '{due}' không đúng dạng ISO (vd 2026-12-07T18:00).")
+    return _iso(dt if dt.tzinfo else dt.astimezone())
+
+
+def _gate_set(gates) -> set[str] | None:
+    """Which planned gate stops to keep: None = all; "none"/"" = none; "4" or "0,4" = those ("0" is Cổng 0)."""
+    if gates is None:
+        return None
+    vals = _platform_list(gates) if isinstance(gates, str) else [str(g) for g in gates]
+    if not vals or any(v in ("none", "khong") for v in vals):
+        return set()
+    bad = [v for v in vals if v not in GATES]
+    if bad:
+        raise BoardError(f"--gates chỉ nhận 0-4 hoặc none, không nhận: {', '.join(bad)}.")
+    return set(vals)
+
+
 def add_job(st: dict, slug: str, stage: str, product: str | None = None, mode: str | None = None,
             platforms=None, agent: str | None = None, after=None, note: str | None = None,
-            job_id: str | None = None) -> dict:
+            job_id: str | None = None, due=None, slot: str | None = None) -> dict:
     slug = _slugify(slug)
     same = [j for j in st["jobs"] if j["slug"] == slug]
     ref = same[-1] if same else {}
     mode = mode or ref.get("mode") or "gon"
     if mode not in MODE_VI:
-        raise BoardError(f"mode phải là gon hoặc kol, không phải '{mode}'.")
+        raise BoardError(f"mode phải là gon, kol hoặc review, không phải '{mode}'.")
     plats = _platform_list(platforms) if platforms is not None else list(ref.get("platforms") or [])
     info = eta_mod.stage_info(stage)
     agent = agent or info.get("agent")
@@ -326,6 +371,8 @@ def add_job(st: dict, slug: str, stage: str, product: str | None = None, mode: s
         "finishedAt": None,
         "resume": False,
         "seq": max([j.get("seq", 0) for j in st["jobs"]] + [0]) + 1,
+        "due": _norm_due(due),
+        "slot": slot or None,
     }
     st["jobs"].append(job)
     return job
@@ -336,11 +383,16 @@ def _parse_step(step: str) -> tuple[str, bool, str | None]:
     return stage.rstrip("*"), stage.endswith("*"), (gate or None)
 
 
-def plan_product(st: dict, slug: str, product: str, mode: str, platforms, skip=None) -> list[dict]:
-    """Queue the standard flow of one product, with dependencies and gate stops."""
+def plan_product(st: dict, slug: str, product: str, mode: str, platforms, skip=None, gates=None,
+                 due=None, slot: str | None = None) -> list[dict]:
+    """Queue the standard flow of one product, with dependencies and gate stops.
+    gates: keep only these gate stops (None = all, "none" = no stop; the weekly schedule keeps only 4 or none).
+    due/slot: the deadline and schedule slot every job of this product carries (queue order, lateness)."""
     plats = _platform_list(platforms) or ["tiktok"]
+    keep = _gate_set(gates)
+    due = _norm_due(due)
     if mode not in FLOWS:
-        raise BoardError("mode phải là gon hoặc kol.")
+        raise BoardError("mode phải là gon, kol hoặc review.")
     skip = set(_platform_list(skip) if isinstance(skip, str) else (skip or []))
     unknown = skip - {_parse_step(x)[0] for x in FLOWS[mode]}
     if unknown:
@@ -355,14 +407,16 @@ def plan_product(st: dict, slug: str, product: str, mode: str, platforms, skip=N
         if per:
             for p in plats:
                 deps = [prev_by_plat[p]] if p in prev_by_plat else list(prev_shared)
-                j = add_job(st, slug, stage, product, mode, [p], after=deps)
-                j["gateAfter"] = gate
+                j = add_job(st, slug, stage, product, mode, [p], agent=FLOW_AGENTS.get(mode, {}).get(stage),
+                            after=deps, due=due, slot=slot)
+                j["gateAfter"] = gate if (keep is None or gate in keep) else None
                 prev_by_plat[p] = j["id"]
                 made.append(j)
         else:
             deps = list(prev_by_plat.values()) or list(prev_shared)
-            j = add_job(st, slug, stage, product, mode, plats, after=deps)
-            j["gateAfter"] = gate
+            j = add_job(st, slug, stage, product, mode, plats, agent=FLOW_AGENTS.get(mode, {}).get(stage),
+                        after=deps, due=due, slot=slot)
+            j["gateAfter"] = gate if (keep is None or gate in keep) else None
             prev_shared = [j["id"]]
             prev_by_plat = {}
             made.append(j)
@@ -403,14 +457,37 @@ def _deps_done(st: dict, job: dict) -> bool:
     return all(d in done or d not in known for d in job.get("after") or [])
 
 
+def _due_key(job: dict) -> tuple:
+    d = _dt(job.get("due"))
+    return (0, d.timestamp()) if d else (1, 0.0)
+
+
 def _queue_order(st: dict) -> list[dict]:
+    """Jobs with a due date first (earliest first), then review gap shots after every other job (they queue behind
+    KOL Flow work on the one Chrome), then resumed jobs, products in flight, arrival order."""
     inflight = products_in_flight(st)
     q = [j for j in st["jobs"] if j["status"] == "queued"]
-    return sorted(q, key=lambda j: (not j.get("resume"), j["slug"] not in inflight, j.get("seq", 0)))
+    return sorted(q, key=lambda j: (_due_key(j), j["stage"] == "gap-shots", not j.get("resume"),
+                                    j["slug"] not in inflight, j.get("seq", 0)))
+
+
+def set_due(st: dict, slug: str, due, slot: str | None = None) -> list[dict]:
+    """Move the deadline (and optionally the slot) of every unfinished job of one product."""
+    slug = _slugify(slug)
+    jobs = [j for j in st["jobs"] if j["slug"] == slug and j["status"] != "done"]
+    if not jobs:
+        raise BoardError(f"Không có việc nào chưa xong của '{slug}'.")
+    due = _norm_due(due)
+    for j in jobs:
+        j["due"] = due
+        if slot is not None:
+            j["slot"] = slot or None
+    return jobs
 
 
 def _job_minutes(st: dict, job: dict, home=None, rows=None) -> float:
-    return eta_mod.estimate(job["stage"], job["mode"], len(job.get("platforms") or []) or 1, home, rows=rows)
+    plats = job.get("platforms") or []
+    return eta_mod.estimate(job["stage"], job["mode"], len(plats) or 1, home, rows=rows, names=plats or None)
 
 
 def can_start(st: dict, job: dict) -> tuple[bool, str]:
@@ -479,11 +556,11 @@ def gate_job(st: dict, job_id: str, gate: str, note: str | None = None) -> dict:
         raise BoardError(f"Việc '{job_id}' đã xong.")
     name = GATES.get(str(gate).strip(), None)
     if name is None:
-        m = re.search(r"([1-4])", str(gate))
+        m = re.search(r"([0-4])", str(gate))
         name = GATES[m.group(1)] if m else str(gate)
     now = _now()
     if job["status"] == "queued" and not job.get("startedAt"):
-        job["startedAt"] = _iso(now)
+        job["gateBeforeStart"] = True  # e.g. Cổng 0 round A: the job waits for the owner's files before it ever starts
         job["etaMin"] = _job_minutes(st, job)
     _pause(job, "waiting_gate", now)
     job["gate"] = name
@@ -493,6 +570,9 @@ def gate_job(st: dict, job_id: str, gate: str, note: str | None = None) -> dict:
 
 
 def _resume(st: dict, job: dict, now: datetime) -> dict:
+    if job.pop("gateBeforeStart", False):  # never started: back to the queue as a fresh job (ETA and history clean)
+        job.update(status="queued", gate=None, gateAt=None, resume=False)
+        return job
     since = _dt(job.get("gateAt"))
     if since:
         job["waitedSec"] = int(job.get("waitedSec", 0) + max(0, (now - since).total_seconds()))
@@ -566,8 +646,10 @@ def finish_job(st: dict, job_id: str, home=None, record: bool = True, skip_gate:
     if record and started and not already:
         active_min = max(0.0, (now - started).total_seconds() - job.get("waitedSec", 0)) / 60.0
         if active_min >= 0.5:  # ignore jobs closed by mistake right after start
-            eta_mod.record(job["stage"], job["mode"], len(job.get("platforms") or []) or 1, active_min,
-                           home, slug=job["slug"], job_id=job["id"], finished_at=_iso(now))
+            plats = job.get("platforms") or []
+            eta_mod.record(job["stage"], job["mode"], len(plats) or 1, active_min,
+                           home, slug=job["slug"], job_id=job["id"], finished_at=_iso(now),
+                           platform=plats[0] if len(plats) == 1 else None)
     return job
 
 
@@ -682,6 +764,20 @@ def _dur(minutes: float) -> str:
     return f"{h} giờ {m} phút" if m else f"{h} giờ"
 
 
+def _due_info(job: dict, end: datetime | None, now: datetime) -> dict:
+    """slot, deadline and how late the job (projected end, or finish time) is against it."""
+    d = _dt(job.get("due"))
+    if not d:
+        return {"slot": job.get("slot"), "due": None, "dueLabel": None, "lateMin": None, "lateLabel": None}
+    if job.get("status") == "done":
+        end = _dt(job.get("finishedWorkAt")) or _dt(job.get("finishedAt")) or end
+    ref = end or now
+    late = max(0, round((ref - d).total_seconds() / 60))
+    lab = _clock(d, now)
+    return {"slot": job.get("slot"), "due": _iso(d), "dueLabel": lab, "lateMin": late,
+            "lateLabel": f"trễ {_dur(late)} so với hạn {lab}" if late else f"kịp hạn {lab}"}
+
+
 def _job_text(j: dict) -> str:
     plats = j.get("platforms") or []
     where = f" ({', '.join(plats)})" if plats and (eta_mod.is_per_platform(j["stage"]) or j["agent"] == "dung") else ""
@@ -708,23 +804,25 @@ def view(st: dict, home=None) -> dict:
             status = j["status"] if j else "idle"
             row = {"agent": name, "agentLabel": label, "role": AGENTS.get(name, {}).get("role", ""), "lane": lane, "status": status,
                    "statusLabel": STATUS_VI[status], "job": None, "jobText": "-", "detail": None, "progress": None,
-                   "eta": None, "etaLabel": "-", "gate": None}
+                   "eta": None, "etaLabel": "-", "gate": None,
+                   "slot": None, "due": None, "dueLabel": None, "lateMin": None, "lateLabel": None}
             if j:
                 end = proj.get(j["id"], (None, _dt(j.get("eta"))))[1]
                 overdue = j["status"] == "running" and _dt(j.get("eta")) and _dt(j["eta"]) < now
                 row.update(job=j["id"], jobText=_job_text(j), detail=j.get("note"), progress=_progress(j, now), eta=_iso(end),
-                           etaLabel=_clock(end, now) + (" (trễ)" if overdue else ""), gate=j.get("gate"))
+                           etaLabel=_clock(end, now) + (" (trễ)" if overdue else ""), gate=j.get("gate"),
+                           **_due_info(j, end, now))
             agents.append(row)
         for j in parked:  # more parked jobs than lanes
             end = proj.get(j["id"], (None, None))[1]
             agents.append({"agent": name, "agentLabel": info["label"], "role": AGENTS.get(name, {}).get("role", ""), "detail": j.get("note"), "lane": "-", "status": j["status"],
                            "statusLabel": STATUS_VI[j["status"]], "job": j["id"], "jobText": _job_text(j),
                            "progress": _progress(j, now), "eta": _iso(end), "etaLabel": _clock(end, now),
-                           "gate": j.get("gate")})
+                           "gate": j.get("gate"), **_due_info(j, end, now)})
     gates = [{"id": j["id"], "slug": j["slug"], "product": j["product"], "gate": j["gate"],
               "agent": j["agent"], "since": j.get("gateAt"), "sinceLabel": _clock(_dt(j.get("gateAt")), now),
               "waitMin": round(((now - _dt(j["gateAt"])).total_seconds() / 60) if j.get("gateAt") else 0),
-              "note": j.get("note"), "job": _job_text(j)}
+              "note": j.get("note"), "job": _job_text(j), **_due_info(j, proj.get(j["id"], (None, None))[1], now)}
              for j in st["jobs"] if j["status"] == "waiting_gate"]
     blocked = [{"id": j["id"], "product": j["product"], "job": _job_text(j), "agent": j["agent"],
                 "reason": j.get("note")} for j in st["jobs"] if j["status"] == "blocked"]
@@ -732,7 +830,8 @@ def view(st: dict, home=None) -> dict:
               "agentLabel": AGENTS[j["agent"]]["label"], "after": j.get("after") or [],
               "resume": bool(j.get("resume")),
               "eta": _iso(proj.get(j["id"], (None, None))[1]),
-              "etaLabel": _clock(proj.get(j["id"], (None, None))[1], now)} for j in _queue_order(st)]
+              "etaLabel": _clock(proj.get(j["id"], (None, None))[1], now),
+              **_due_info(j, proj.get(j["id"], (None, None))[1], now)} for j in _queue_order(st)]
     products = []
     seen = []
     for j in st["jobs"]:
@@ -742,7 +841,14 @@ def view(st: dict, home=None) -> dict:
         jobs = [j for j in st["jobs"] if j["slug"] == slug]
         ends = [proj[j["id"]][1] for j in jobs if j["id"] in proj]
         end = max(ends) if ends else None
-        products.append({"slug": slug, "product": jobs[0]["product"], "mode": jobs[0]["mode"],
+        dued = next((j for j in jobs if j.get("due")), None)
+        if dued:  # the product is late when its whole chain ends after the deadline
+            done_ends = [_dt(j.get("finishedWorkAt")) or _dt(j.get("finishedAt")) for j in jobs if j["status"] == "done"]
+            chain_end = end or max([d for d in done_ends if d] or [now])
+            due_view = _due_info({"due": dued["due"], "slot": dued.get("slot")}, chain_end, now)
+        else:
+            due_view = _due_info({}, None, now)
+        products.append({**due_view, "slug": slug, "product": jobs[0]["product"], "mode": jobs[0]["mode"],
                          "modeLabel": MODE_VI.get(jobs[0]["mode"], jobs[0]["mode"]),
                          "platforms": list(dict.fromkeys(p for j in jobs for p in (j.get("platforms") or []))),
                          "done": sum(j["status"] == "done" for j in jobs), "total": len(jobs),
@@ -794,7 +900,8 @@ def render(st: dict, home=None) -> str:
     lines.append("  ".join("-" * w for _, w in cols))
     for r in v["agents"]:
         cells = [r["agentLabel"], r["statusLabel"],
-                 r["jobText"] + (f" — {r['detail']}" if r.get("detail") else "")
+                 r["jobText"] + (f" · trễ {_dur(r['lateMin'])}" if r.get("lateMin") else "")
+                 + (f" — {r['detail']}" if r.get("detail") else "")
                  + (f" · {r['gate'].split(' ·')[0]}" if r.get("gate") else ""),
                  _bar(r["progress"]), r["etaLabel"]]
         lines.append("  ".join(_fit(c, w) for c, (_, w) in zip(cells, cols)).rstrip())
@@ -810,7 +917,8 @@ def render(st: dict, home=None) -> str:
     if v["queue"]:
         lines += ["", "Hàng chờ:"]
         for i, q in enumerate(v["queue"][:12], 1):
-            lines.append(f"  {i}. {q['job']} → {q['agentLabel']} · dự kiến xong {q['etaLabel']} [{q['id']}]")
+            due = f" · lịch {q['slot'] or '-'}, {q['lateLabel']}" if q.get("due") else ""
+            lines.append(f"  {i}. {q['job']} → {q['agentLabel']} · dự kiến xong {q['etaLabel']}{due} [{q['id']}]")
         if len(v["queue"]) > 12:
             lines.append(f"  … và {len(v['queue']) - 12} việc nữa")
     if v["products"]:
@@ -819,9 +927,10 @@ def render(st: dict, home=None) -> str:
             state = "xong" if p["done"] == p["total"] else (
                 f"còn ~{_dur(p['remainingMin'])}, xong dự kiến {p['etaLabel']}" if p["eta"] else "chờ")
             plats = ", ".join(p["platforms"]) or "-"
-            lines.append(f"  • {p['product']} ({p['modeLabel']} · {plats}): {p['done']}/{p['total']} việc xong · {state}")
+            due = f" · lịch {p['slot'] or '-'}, {p['lateLabel']}" if p.get("due") else ""
+            lines.append(f"  • {p['product']} ({p['modeLabel']} · {plats}): {p['done']}/{p['total']} việc xong · {state}{due}")
     if not st["jobs"]:
-        lines += ["", "Chưa có việc nào. Gửi /video <link> hoặc /kol <nv> <link…> để bắt đầu."]
+        lines += ["", "Chưa có việc nào. Gửi /video <link>, /review <tên sản phẩm> hoặc /kol <nv> <link…> để bắt đầu."]
     return "\n".join(lines)
 
 
@@ -868,6 +977,8 @@ def _add_opts(p: argparse.ArgumentParser, need: bool) -> None:
     p.add_argument("--agent", choices=list(AGENTS))
     p.add_argument("--after", help="ID,ID or 'prev'")
     p.add_argument("--note")
+    p.add_argument("--due", help="ISO deadline the product must be ready by (weekly schedule)")
+    p.add_argument("--slot", help="schedule slot, e.g. 2026-W50/T2-1")
 
 
 def main(argv=None) -> int:
@@ -881,11 +992,18 @@ def main(argv=None) -> int:
     p.add_argument("--mode", choices=list(MODE_VI), required=True)
     p.add_argument("--platforms", required=True)
     p.add_argument("--skip", help="stages to leave out, e.g. bible,trend,fix")
+    p.add_argument("--gates", help="gate stops to keep, e.g. 4, or none (default: all)")
+    p.add_argument("--due", help="ISO deadline every job carries (weekly schedule)")
+    p.add_argument("--slot", help="schedule slot, e.g. 2026-W50/T2-1")
     _add_opts(sub.add_parser("add"), True)
     p = sub.add_parser("start")
     p.add_argument("id", nargs="?")
     p.add_argument("--force", action="store_true")
     _add_opts(p, False)
+    p = sub.add_parser("due")
+    p.add_argument("--slug", required=True)
+    p.add_argument("--at", required=True, help="ISO deadline, or none")
+    p.add_argument("--slot")
     p = sub.add_parser("progress")
     p.add_argument("id")
     p.add_argument("pct", type=float)
@@ -963,16 +1081,21 @@ def main(argv=None) -> int:
         with open_board(home) as st:
             if a.cmd == "plan":
                 _print([j["id"] + (f" @Cổng {j['gateAfter']}" if j.get("gateAfter") else "")
-                        for j in plan_product(st, a.slug, a.product, a.mode, a.platforms, a.skip)])
+                        for j in plan_product(st, a.slug, a.product, a.mode, a.platforms, a.skip, a.gates,
+                                              a.due, a.slot)])
             elif a.cmd == "add":
-                _print(add_job(st, a.slug, a.stage, a.product, a.mode, a.platforms, a.agent, a.after, a.note))
+                _print(add_job(st, a.slug, a.stage, a.product, a.mode, a.platforms, a.agent, a.after, a.note,
+                               due=a.due, slot=a.slot))
+            elif a.cmd == "due":
+                _print([{"id": j["id"], "due": j["due"], "slot": j.get("slot")} for j in set_due(st, a.slug, a.at, a.slot)])
             elif a.cmd == "start":
                 if a.id:
                     _print(start_job(st, a.id, a.force, home))
                 else:
                     if not (a.slug and a.stage):
                         raise BoardError("start cần ID, hoặc --slug và --stage.")
-                    j = add_job(st, a.slug, a.stage, a.product, a.mode, a.platforms, a.agent, a.after, a.note)
+                    j = add_job(st, a.slug, a.stage, a.product, a.mode, a.platforms, a.agent, a.after, a.note,
+                                due=a.due, slot=a.slot)
                     _print(start_job(st, j["id"], a.force, home))
             elif a.cmd == "progress":
                 _print(set_progress(st, a.id, a.pct, a.note))
@@ -981,7 +1104,7 @@ def main(argv=None) -> int:
                     _print(pass_gate(st, a.id, a.answer))
                 else:
                     if not a.gate:
-                        raise BoardError("gate cần số cổng (1-4) hoặc --pass.")
+                        raise BoardError("gate cần số cổng (0-4) hoặc --pass.")
                     _print(gate_job(st, a.id, a.gate, a.note))
             elif a.cmd == "finish":
                 _print(finish_job(st, a.id, home, skip_gate=a.skip_gate))

@@ -65,3 +65,15 @@
 - Cổng 2 · Duyệt chi phí (plan, credits, music, UGC preset, time):
 - Cổng 3 · Xem bản dựng (rough cut OK, platforms, hook variants, time):
 - Cổng 4 · Duyệt đăng (platforms, times, Buffer or manual, time):
+
+## Review (quyết định của owner)  <!-- mode review only; delete for Gọn and KOL -->
+- Category (ngành) and platforms:
+- Price, voucher + expiry:
+- Link (or [LINK]):
+- Voice (AI from giong-doc.md, or the owner records it):
+- Cổng 0 · Tài nguyên (checklist sent at; files in at; gaps; answer per shot; cap per route; time):
+- Cổng 2 · Duyệt chi phí (music, voice, gap-shot quote, time):
+- Cổng 3 · Xem bản dựng (rough cut OK, platforms, hook variants, time):
+- Cổng 4 · Duyệt đăng (platforms, times, Buffer or manual, time):
+
+## Ghi chú trải nghiệm (owner, <date>)  <!-- mode review: his notes, verbatim; never edited -->

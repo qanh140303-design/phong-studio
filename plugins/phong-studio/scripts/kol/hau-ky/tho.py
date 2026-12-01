@@ -4,6 +4,7 @@ import json, os, re, subprocess, sys, unicodedata
 from collections import Counter
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from kol import stt  # ElevenLabs Scribe, key from ~/.elevenlabs-key (never printed)
+from xoa_wm import xoa  # Flow-mark removal per clip at native size (env XOA_WM forces a method)
 
 rd = os.path.abspath(sys.argv[1])
 target = float(sys.argv[2]) if len(sys.argv) > 2 else 4.45
@@ -36,9 +37,11 @@ for i, c in enumerate(kb["canh"], 1):
 
 ins, fl = [], []
 for i, f in enumerate(facs):
-    ins += ["-i", os.path.join(rd, "flow", "clips", f"canh-{i + 1}.mp4")]
-    # owner 28/11/2026: remove Flow's visible sparkle + "AI" pill (the owner turns on the platform AI label; SynthID stays)
-    fl.append(f"[{i}:v]scale=720:1280,delogo=x=570:y=1128:w=62:h=64,delogo=x=638:y=1213:w=60:h=50,setpts=PTS/{f:.4f},fps=24,setsar=1[v{i}];[{i}:a]atempo={f:.4f},aresample=48000,aformat=channel_layouts=mono[a{i}]")
+    # owner 28/11/2026: remove Flow's visible sparkle + "AI" pill (the owner turns on the platform AI label; SynthID stays).
+    # 02/12: xoa_wm.py inverts the mark's blend at the clip's own size (no blur); clean copies go to flow/sach/.
+    ins += ["-i", xoa(os.path.join(rd, "flow", "clips", f"canh-{i + 1}.mp4"), os.path.join(rd, "flow", "sach", f"canh-{i + 1}.mp4"),
+                      os.environ.get("XOA_WM") or "auto")]
+    fl.append(f"[{i}:v]scale=720:1280,setpts=PTS/{f:.4f},fps=24,setsar=1[v{i}];[{i}:a]atempo={f:.4f},aresample=48000,aformat=channel_layouts=mono[a{i}]")
 n = len(facs)
 fl.append("".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]")
 name = os.path.join(out, f"{kb.get('nhan_giao', 'kol')} - tho.mp4")

@@ -1,6 +1,8 @@
 # phong-studio Python packages.
 # Install:  python -m pip install -r requirements.txt
 # Windows: always "python -m pip" (App Control can block pip.exe and other pip-installed .exe tools).
+# Flow watermark removal (scripts/kol/hau-ky/xoa_wm.py) needs only numpy + OpenCV below. Its optional LaMa engine
+# (torch CPU + IOPaint) is NOT installed from here: setup.ps1 -Lama puts it in its own venv, <workspace>\.phong\venv-lama.
 numpy
 opencv-python-headless
 Pillow

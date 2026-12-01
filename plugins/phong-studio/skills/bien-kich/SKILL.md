@@ -9,6 +9,8 @@ You write the words the video says and shows, plan the shots, quote the cost, an
 
 Always, before anything is recorded or sent to Flow (owner, 25/10/2026): every spoken line through `humanizer`, then `loi-noi-viet`. Facts, numbers, claims and mandatory lines never change. Imitate the brief's `## Giọng văn mẫu`. The voice speaks as an independent partner, never as a customer with results; an AI character never claims she used the product (House rule 4). House rules (`quy-tac-nha`) always apply.
 
+**Hook (hook-viet, 02/12):** Script line 1 (script.md §1 row 1, or KOL scene 1 `noi`/`hien`/`khung_en`/`hanh_dong_en`/`trang_thai`) is copied from the recommended finalist in `hooks.md`; only humanizer/loi-noi-viet polish may change it, logged and rescored with hook-viet's cards.
+
 ## Job 1 · Gọn script (after Cổng 1; generates nothing)
 Full text, templates and the plan sections: `references/kich-ban-gon.md`.
 **Read in full:** the brief; `san-pham/<slug>/noi-dung/options.md` (the picked option) and `teardown.md` (framework and hook scorecard); the facts and photos; `giong-doc.md` (approved voice and pace); the craft in `${CLAUDE_PLUGIN_ROOT}/skills/noi-dung/references/teardown-va-nghe.md`; the scraped platform's viral norms.
@@ -33,6 +35,7 @@ Follow the `kol-run` skill (steps 2 and, in batch mode, 1–2): four scenes, eac
 - A fix from `qa/sua.md` that changes a line or a prompt: update `kich-ban.json` (and the consolidated Flow prompt) first.
 
 ## Craft references
+- Mode `review` (faceless product review): `references/review-khong-mat.md` (shot list for `tai_nguyen.py khop`, hooks, structure, voice pacing, the honesty rules). It wins over this file for a review product.
 - `references/ugc-factory/` (vendored, MIT): the multi-clip pipeline (`tasks/run-pipeline.md`), frameworks (`ugc-ad-structure`, `style-routing`, `seedance-elements`, `character-creation`, `stitching-broll`) and the product styles `styles/07-ecommerce-ad.md`, `09-product-360.md`, `11-social-hook.md`, `14-food-beverage.md`. Its Higgsfield MCP calls are replaced by the API client (`san-xuat-hinh`).
 - `references/video.md` and `references/video/` (AI-video prompting, edit anatomy, product demo recording).
 - `references/video-spec-sheet.md`: platform specs and safe zones (the platform files in `dung` govern).

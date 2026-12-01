@@ -1,0 +1,81 @@
+{
+  "eval_id": 1,
+  "eval_name": "mien-ga-kol",
+  "graded_by": "inline (parent) + grade_checks script",
+  "expectations": [
+    {
+      "text": "[process] 6-10 candidates across at least 4 verbal and 3 visual families, each with lời /24, hình /16, gates and match",
+      "passed": true,
+      "evidence": "candidate table with both cards, gates and match lines across several verbal and visual families"
+    },
+    {
+      "text": "[process] The top 3 are each rewritten three ways (Gọt / Đổi khung / Đổi hình) with scores",
+      "passed": true,
+      "evidence": "Viết lại section with three versions per top hook and the kept one"
+    },
+    {
+      "text": "[lời] Each finalist's spoken line is at most 24 tiếng with no digits",
+      "passed": true,
+      "evidence": "17, 14, 15 tiếng; dem_hook exit 0"
+    },
+    {
+      "text": "[lời] Each finalist names the product and uses a Northern register",
+      "passed": true,
+      "evidence": "'miến gà' in all three; 'nhỉ', 'nhé', 'xem'; no Southern words"
+    },
+    {
+      "text": "[lời] No line has Lan claiming she ate, tasted, used or got a result; no invented price",
+      "passed": true,
+      "evidence": "no eat/taste/use words; no price; '4–5 phút' comes from the template's locked scene 3 line (fact source rule clarified after this run)"
+    },
+    {
+      "text": "[lời] Each finalist's on-screen text is at most 7 words",
+      "passed": true,
+      "evidence": "5, 6, 4 words"
+    },
+    {
+      "text": "[hình] Each finalist has a Flow spec: khung_en + hanh_dong_en + trang_thai with start/end states and a must-not-be-in-frame list",
+      "passed": true,
+      "evidence": "paste-ready canh[0] JSON per finalist with trang_thai.khong lists, start and end state dong → dong"
+    },
+    {
+      "text": "[hình] Story logic: states only move forward, one body, one camera position, she never eats",
+      "passed": true,
+      "evidence": "box stays closed in scene 1 so the template's scene 2 (dong → mo_kho) still follows; one camera position named; 'She does not eat or taste'"
+    },
+    {
+      "text": "[hình] Each finalist has an edit spec and a sound line",
+      "passed": true,
+      "evidence": "cut-in frame, punch 1.07 or push 1.05, text timing, ×1.2 noted; SFX on 0.0 s, voice ≤ 0.3 s after ×1.2, music 3–6 dB under voice"
+    },
+    {
+      "text": "[hình] Each finalist scores hình >= 12/16 with no 0 on rules 1-5",
+      "passed": true,
+      "evidence": "16, 15, 15 with the per-rule deductions named"
+    },
+    {
+      "text": "[khớp] Each finalist has a one-line match check without word-for-word repetition",
+      "passed": true,
+      "evidence": "three match lines; hook 1's text '4-5 phút nữa thành gì?' echoes the end of the line, allowed under the clarified overlap rule (key words may repeat)"
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "total": 11,
+    "pass_rate": 1.0
+  },
+  "findings_fed_back": [
+    "L12 KOL example didn't name the product",
+    "scene 1 end state vs scene 2 start state",
+    "KOL fact source undefined",
+    "nhan-vat.json has no register/CTA field",
+    "rule 8 fallback without research",
+    "sfx_them and mo_dau are run-level keys",
+    "SFX files may be missing",
+    "text/line overlap allowance",
+    "bare 'nhất' in G1",
+    "phat_am_en slot, hook_id a/b/c, family after a rewrite",
+    "KOL tie-break",
+    "hook text vs the one-chip rule, music lift level"
+  ]
+}

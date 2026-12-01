@@ -269,10 +269,38 @@ def doi_giong(rd):
 
 
 # ---------- 2. kiem ----------
-def stt(audio, out_json):
-    r = subprocess.run(["curl", "-s", "-m", "180", "-X", "POST", "https://api.elevenlabs.io/v1/speech-to-text", "-H", f"xi-api-key: {key()}",
-                        "-F", "model_id=scribe_v1", "-F", "language_code=vie", "-F", "timestamps_granularity=word", "-F", f"file=@{audio}",
-                        "-o", out_json], check=True)
+SCRIBE_MODEL = "scribe_v1"  # default; env PHONG_SCRIBE_MODEL=scribe_v3 tries the newer model (kiem-duyet/references/scribe-v3.md)
+
+
+def keyterms(kb):
+    """Product and brand names Scribe should hear right: san-pham.json "keyterms", cut to the API's limits
+    (<= 100 terms, each <= 50 characters and <= 5 words, no brackets or backslash). [] when the run names no product."""
+    slug = PP.san_pham_slug(kb or {})
+    try:
+        raw = PP.san_pham(slug).get("keyterms", []) if slug else []
+    except KeyError:
+        return []
+    out = []
+    for t in raw if isinstance(raw, list) else []:
+        t = " ".join(str(t).split())
+        if t and len(t) <= 50 and len(t.split()) <= 5 and not set(t) & set("<>{}[]\\") and t not in out:
+            out.append(t)
+    return out[:100]
+
+
+def stt(audio, out_json, terms=()):
+    """Scribe with word timings. scribe_v1 runs exactly as before; numbers_format and keyterms go only with the override."""
+    model = os.environ.get("PHONG_SCRIBE_MODEL", "").strip() or SCRIBE_MODEL
+    if not re.fullmatch(r"scribe_[a-z0-9_]+", model):
+        sys.exit(f"PHONG_SCRIBE_MODEL={model!r}: want a Scribe model id such as scribe_v3")
+    cmd = ["curl", "-s", "-m", "180", "-X", "POST", "https://api.elevenlabs.io/v1/speech-to-text", "-H", f"xi-api-key: {key()}",
+           "-F", f"model_id={model}", "-F", "language_code=vie", "-F", "timestamps_granularity=word", "-F", f"file=@{audio}"]
+    if model != SCRIBE_MODEL:
+        if model.startswith("scribe_v3"):
+            cmd += ["-F", "numbers_format=words"]  # the spoken lines (noi) write numbers as words, so align() matches them
+        for t in terms:
+            cmd += ["--form-string", f"keyterms={t}"]
+    subprocess.run(cmd + ["-o", out_json], check=True)
     return J(out_json)
 
 
@@ -317,7 +345,7 @@ def cmd_kiem(rd):
     q = os.path.join(rd, "qa"); os.makedirs(q, exist_ok=True)
     scene = os.path.join(rd, "flow", "scene.mp4")
     run(["ffmpeg", "-v", "error", "-y", "-i", scene, "-vn", "-ac", "1", "-ar", "16000", os.path.join(q, "audio16k.wav")])
-    d = stt(os.path.join(q, "audio16k.wav"), os.path.join(q, "stt.json"))
+    d = stt(os.path.join(q, "audio16k.wav"), os.path.join(q, "stt.json"), keyterms(kb))
     words = [w for w in d["words"] if w["type"] != "spacing"]
     sents, wmap = align(kb, words)
     run(["ffmpeg", "-v", "error", "-y", "-i", scene, "-vf", "fps=1,scale=200:-1,tile=8x4", "-frames:v", "1", os.path.join(q, "sheet.jpg")])
