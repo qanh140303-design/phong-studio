@@ -1,0 +1,166 @@
+<title>Phòng studio · mô phỏng</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: the live agent room, replayed
+   IDEA a production office seen from above: seven desks, each with the tool of its trade; a red lamp when a desk needs you
+   PICTURE seven large drawn icons (magnifier, bulb, script+pen, shield, camera, film strip, paper plane) with a progress ring; tap one for its report
+   COLOUR white, black, one grey, signal red only for "Chờ bạn"
+   TYPE Archivo wide 800 for the clock and names, Archivo text
+   LAYOUT laptop: clock + controls on top, icon room left, report panel right, then gates/queue/log; phone: room, report, then the rest */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#666,#9a9a9a);--line:light-dark(#dcdcdc,#2e2e2e);--panel:light-dark(#f3f3f3,#191919);--red:light-dark(#e4002b,#ff4d63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(16px,3vw,30px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1280px;margin:0 auto}
+.top{border-top:6px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:end}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:var(--mute);font-size:14px;margin-top:6px;max-width:64ch}
+.clock{font-stretch:125%;font-weight:800;font-size:clamp(40px,7vw,70px);line-height:.9;font-variant-numeric:tabular-nums;text-align:right}
+.ctrl{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:inherit;cursor:pointer;color:var(--ink)}
+.cb{font-weight:700;font-size:14px;min-height:40px;padding:6px 14px;border:2px solid var(--ink);background:var(--bg)}
+.cb:hover{background:var(--ink);color:var(--bg)}
+input[type=range]{flex:1 1 200px;accent-color:var(--ink);height:40px}
+.prods{display:flex;flex-wrap:wrap;gap:8px 18px;grid-column:1/-1;font-size:14px}
+.prods span{white-space:nowrap}.prods b{font-weight:700}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.room{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.desk{background:var(--bg);border:1px solid var(--line);padding:12px 6px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;position:relative;min-height:172px}
+.desk:hover{border-color:var(--ink)}
+.desk[aria-pressed=true]{border:2px solid var(--ink);padding:11px 5px 9px}
+.ico{width:104px;height:104px;position:relative}
+.ico svg{position:absolute;inset:0;width:100%;height:100%}
+.ring-bg{fill:none;stroke:var(--panel);stroke-width:6}
+.ring{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .5s}
+.glyph{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.glyph .f{fill:currentColor;stroke:none}
+.idle .ico{color:var(--mute)}.idle .ring{stroke:transparent}
+.running .ico{color:var(--ink)}
+.waiting_gate .ico{color:var(--red)}.waiting_gate .ring{stroke:var(--red)}
+.blocked .ico{color:#c77700}.blocked .ring{stroke:#c77700}
+.badge{position:absolute;top:2px;right:2px;min-width:24px;height:24px;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:13px;line-height:24px;padding:0 6px}
+.lanes{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+.lanes i{width:8px;height:8px;border-radius:50%;border:2px solid var(--mute)}
+.lanes i.on{background:var(--ink);border-color:var(--ink)}.lanes i.w{background:var(--red);border-color:var(--red)}
+.dn{font-stretch:112%;font-weight:800;font-size:15px;line-height:1.15}
+.ds{font-size:12.5px;color:var(--mute);line-height:1.25}
+.waiting_gate .ds{color:var(--red);font-weight:700}
+.hint{grid-column:1/-1;font-size:13px;color:var(--mute);margin:4px 0 0}
+.report{border:2px solid var(--ink);padding:16px 18px;position:sticky;top:12px}
+.report .who{display:flex;gap:12px;align-items:center}
+.report .who .ico{width:64px;height:64px;flex:none}
+.report h2{font-stretch:112%;font-weight:800;font-size:22px;margin:0;line-height:1.1}
+.report .fn{font-size:13.5px;color:var(--mute)}
+.say{font-size:16px;margin:14px 0 10px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14.5px;margin:0}
+.facts dt{color:var(--mute)}.facts dd{margin:0;font-weight:600}
+.big{font-stretch:125%;font-weight:800;font-size:30px;font-variant-numeric:tabular-nums;line-height:1}
+.pbar{height:8px;background:var(--panel);margin-top:4px}.pbar i{display:block;height:100%;background:var(--ink)}
+.report.waiting_gate{border-color:var(--red)}
+.report.waiting_gate .say b{color:var(--red)}
+.lane-list{margin:12px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.lane-list li{padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.lane-list small{color:var(--mute);display:block}
+.next{margin-top:12px;font-size:14px;color:var(--mute)}
+.lower{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:8px}
+h3{font-stretch:112%;font-weight:800;font-size:17px;margin:0 0 10px}
+.gate{border:2px solid var(--red);padding:10px 12px;margin-bottom:8px;font-size:14px}
+.gate b{color:var(--red);display:block}
+.empty{color:var(--mute);font-size:14px}
+ol.q{margin:0;padding-left:20px;font-size:14px}ol.q li{margin:3px 0}
+.log{list-style:none;margin:0;padding:0;font-size:13.5px;max-height:360px;overflow:auto;border-top:1px solid var(--line)}
+.log li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.log time{font-variant-numeric:tabular-nums;color:var(--mute)}
+.log .w{font-weight:700}.log .you .w{color:var(--red)}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:980px){.room{grid-template-columns:repeat(3,minmax(0,1fr))}.lower{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.report{position:static}}
+@media(max-width:520px){.top{grid-template-columns:minmax(0,1fr)}.clock{text-align:left}.room{grid-template-columns:repeat(2,minmax(0,1fr))}.ico{width:84px;height:84px}.desk{min-height:150px}}
+</style>
+
+<header class="band"><div class="wrap top">
+<div><h1>Phòng studio</h1>
+<p class="sub">Bảy agent, mỗi người một biểu tượng theo việc của mình. Vòng quanh biểu tượng là tiến độ; màu đỏ là đang chờ bạn. Bấm vào một agent để nghe báo cáo.</p></div>
+<div class="clock" id="clock">08:00</div>
+<div class="prods" id="prods"></div>
+<div class="ctrl"><button class="cb" type="button" id="play" aria-pressed="false">▶ Chạy</button><button class="cb" type="button" id="speed">Tốc độ ×1</button><input type="range" id="scrub" min="0" max="0" value="0" aria-label="Thời điểm"><button class="cb" type="button" id="reset">Về 08:00</button></div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<div class="main">
+<div><div class="room" id="room"></div><p class="hint">Chấm nhỏ dưới biểu tượng là các làn: Nghiên cứu có 2 làn, Dựng có 4 làn (TikTok, Facebook, Instagram, Threads).</p></div>
+<aside class="report" id="report" aria-live="polite"></aside>
+</div>
+<div class="lower">
+<section><h3>Chờ bạn</h3><div id="gates"></div></section>
+<section><h3>Hàng chờ</h3><div id="queue"></div></section>
+<section><h3>Nhật ký phòng</h3><ul class="log" id="log"></ul></section>
+</div>
+<p class="note" style="margin-top:14px">Mô phỏng một buổi sáng với 2 sản phẩm, chạy bằng chính bộ máy bảng của plugin. Giờ xong là ước lượng ban đầu và sẽ chuẩn dần theo các lần chạy thật. Trang thật được tạo khi chạy <code>/phong-setup</code>.</p>
+</div></main>
+
+<script>
+{
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICON={
+ "nghien-cuu":'<rect x="30" y="26" width="30" height="40" rx="3"/><path d="M36 36h18M36 43h18M36 50h10"/><circle cx="60" cy="58" r="11"/><path d="M68 66l9 9"/>',
+ "noi-dung":'<path d="M50 24a15 15 0 0 0-9 27c2 2 3 4 3 7h12c0-3 1-5 3-7a15 15 0 0 0-9-27z"/><path d="M44 64h12M46 70h8"/><path d="M50 18v-3M32 26l-3-3M68 26l3-3M26 41h-3M74 41h3"/>',
+ "bien-kich":'<path d="M30 24h26l10 10v40H30z"/><path d="M56 24v10h10"/><path d="M36 44h18M36 51h22M36 58h14"/><path d="M58 70l16-16 4 4-16 16-6 2z"/>',
+ "kiem-duyet":'<path d="M50 22l22 8v16c0 15-10 24-22 30-12-6-22-15-22-30V30z"/><path d="M40 49l7 7 14-15"/>',
+ "san-xuat-hinh":'<rect x="24" y="40" width="40" height="28" rx="4"/><path d="M64 48l14-8v28l-14-8z"/><circle cx="34" cy="31" r="7"/><circle cx="52" cy="31" r="7"/><circle cx="44" cy="54" r="5"/>',
+ "dung":'<rect x="24" y="30" width="52" height="40" rx="3"/><path d="M24 40h52M24 60h52"/><path d="M31 30v10M41 30v10M51 30v10M61 30v10M71 30v10M31 60v10M41 60v10M51 60v10M61 60v10M71 60v10"/><path d="M44 46l10 4-10 4z" class="f"/>',
+ "dang-bai":'<path d="M22 48l54-22-12 50-15-14z"/><path d="M49 62l-5 14-4-17 36-33"/>'};
+const R=44,C=2*Math.PI*R;
+function icon(key,pct,cls){const off=C*(1-Math.max(0,Math.min(100,pct||0))/100);return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-bg" cx="50" cy="50" r="${R}"/><circle class="ring" cx="50" cy="50" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/><g class="glyph">${ICON[key]||''}</g></svg>`}
+let D=null,i=0,timer=null,spd=1,sel=null;
+const $=id=>document.getElementById(id);
+const mins=s=>{const m=/(\d{1,2}):(\d{2})/.exec(s||'');return m?(+m[1])*60+(+m[2]):null};
+const dur=m=>m<60?`${m} phút`:`${Math.floor(m/60)} giờ${m%60?' '+(m%60)+' phút':''}`;
+const RANK={waiting_gate:4,blocked:3,running:2,idle:1};
+function group(s){return D.roster.map(r=>{const lanes=s.agents.filter(a=>a.agent===r.agent);const top=lanes.reduce((b,a)=>RANK[a.status]>RANK[b.status]?a:b,lanes[0]||{status:'idle'});const run=lanes.filter(a=>a.status!=='idle');const pct=run.length?Math.round(run.reduce((x,a)=>x+(a.progress??0),0)/run.length):0;return {r,lanes,top,run,pct,status:top.status}})}
+function short(g){if(g.status==='idle')return 'Rảnh';if(g.status==='waiting_gate')return 'Chờ bạn';const n=g.run.length;return n>1?`Đang làm ${n} việc`:(g.top.detail||'Đang làm')}
+function laneDots(g){if(g.lanes.length<2)return '';return `<span class="lanes">${g.lanes.map(a=>`<i class="${a.status==='waiting_gate'?'w':a.status!=='idle'?'on':''}"></i>`).join('')}</span>`}
+function report(g,s){
+ const now=mins(s.t),r=g.r,name=E(r.label);
+ const nextQ=s.queue.find(q=>q.agentLabel===r.label);
+ let html=`<div class="who"><div class="ico ${g.status}">${icon(r.agent,g.pct)}</div><div><h2>${name}</h2><div class="fn">${E(r.role)}</div></div></div>`;
+ if(g.status==='idle'){html+=`<p class="say">“Mình đang rảnh, sẵn sàng nhận việc.”</p>`+(nextQ?`<p class="next">Việc tiếp theo cho mình: ${E(nextQ.job)}, dự kiến xong ${E(nextQ.etaLabel)}.</p>`:`<p class="next">Hàng chờ chưa có việc nào cho mình.</p>`);return html}
+ const items=g.run.map(a=>{const e=mins(a.etaLabel),left=(e!=null&&now!=null)?Math.max(0,e-now):null;return {a,left}});
+ if(items.length===1){const {a,left}=items[0];
+  if(a.status==='waiting_gate'){html+=`<p class="say">“Mình đã làm xong <b>${E(a.jobText)}</b>. Đang chờ bạn ở <b>${E(a.gate)}</b>.”</p><dl class="facts"><dt>Bạn cần</dt><dd>trả lời ở mục Chờ bạn</dd></dl>`}
+  else{html+=`<p class="say">“Mình đang làm <b>${E(a.jobText)}</b>${a.detail?`: ${E(a.detail)}`:''}.”</p><dl class="facts"><dt>Tiến độ</dt><dd><span class="big">${a.progress??0}%</span><div class="pbar"><i style="width:${a.progress??0}%"></i></div></dd><dt>Xong lúc</dt><dd><span class="big">${E(a.etaLabel)}</span></dd><dt>Còn khoảng</dt><dd>${left!=null?dur(left):'—'}</dd></dl>`}
+ } else {html+=`<p class="say">“Mình đang làm ${items.length} việc cùng lúc:”</p><ul class="lane-list">${items.map(({a,left})=>`<li><b>${E(a.agentLabel)}</b> · ${E(a.jobText)}${a.status==='waiting_gate'?` <span style="color:var(--red)">· chờ bạn (${E(a.gate)})</span>`:`<small>${a.detail?E(a.detail)+' · ':''}${a.progress??0}% · xong ${E(a.etaLabel)}${left!=null?' (còn '+dur(left)+')':''}</small>`}</li>`).join('')}</ul>`}
+ if(nextQ)html+=`<p class="next">Sau đó: ${E(nextQ.job)}, dự kiến xong ${E(nextQ.etaLabel)}.</p>`;
+ return html}
+function draw(){
+ const s=D.snaps[i];$('clock').textContent=s.t;$('scrub').value=i;
+ $('prods').innerHTML=s.products.map(p=>`<span><b>${E(p.product)}</b> · ${p.done}/${p.total} việc${p.done===p.total?' · xong':' · xong dự kiến '+E(p.etaLabel)}</span>`).join('')||'<span class="note">Chưa có sản phẩm nào.</span>';
+ const G=group(s);
+ if(!sel||!G.find(g=>g.r.agent===sel)){const busy=G.find(g=>g.status==='waiting_gate')||G.find(g=>g.status==='running');sel=(busy||G[0]).r.agent}
+ $('room').innerHTML=G.map(g=>`<button type="button" class="desk ${g.status}" data-a="${E(g.r.agent)}" aria-pressed="${g.r.agent===sel}"><span class="ico">${icon(g.r.agent,g.status==='idle'?0:g.pct)}${g.status==='waiting_gate'?'<span class="badge">!</span>':''}${laneDots(g)}</span><span class="dn">${E(g.r.label)}</span><span class="ds">${E(short(g))}</span></button>`).join('');
+ const cur=G.find(g=>g.r.agent===sel);$('report').className='report '+cur.status;$('report').innerHTML=report(cur,s);
+ $('gates').innerHTML=s.gates.length?s.gates.map(g=>`<div class="gate"><b>${E(g.gate)}</b>${E(g.job)}<div class="note">chờ từ ${E(g.sinceLabel)}</div></div>`).join(''):'<p class="empty">Không có cổng nào chờ bạn.</p>';
+ $('queue').innerHTML=s.queue.length?`<ol class="q">${s.queue.map(q=>`<li>${E(q.job)} → <b>${E(q.agentLabel)}</b> · ${E(q.etaLabel)}</li>`).join('')}</ol>${s.queueN>s.queue.length?`<p class="note">… và ${s.queueN-s.queue.length} việc nữa</p>`:''}`:'<p class="empty">Hàng chờ trống.</p>';
+ $('log').innerHTML=D.log.slice(0,s.log).reverse().map(e=>`<li class="${e.who==='Bạn'?'you':''}"><time>${E(e.t)}</time><span><span class="w">${E(e.who)}</span> · ${E(e.text)}</span></li>`).join('');
+}
+$('room').addEventListener('click',e=>{const b=e.target.closest('.desk');if(!b)return;sel=b.dataset.a;draw();if(innerWidth<860)$('report').scrollIntoView({behavior:'smooth',block:'start'})});
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Chạy';$('play').setAttribute('aria-pressed','false')}
+function play(){if(i>=D.snaps.length-1)i=0;timer=setInterval(()=>{if(i>=D.snaps.length-1){stop();return}i++;draw()},900/spd);$('play').textContent='❚❚ Dừng';$('play').setAttribute('aria-pressed','true')}
+$('play').onclick=()=>timer?stop():play();
+$('speed').onclick=()=>{spd=spd===1?2:spd===2?4:1;$('speed').textContent='Tốc độ ×'+spd;if(timer){stop();play()}};
+$('scrub').oninput=e=>{i=+e.target.value;draw()};
+$('reset').onclick=()=>{stop();i=0;sel=null;draw()};
+// Live board: the conductor publishes this page once per machine (skills/phong/references/van-hanh.md).
+// Read collection "bang", doc "hien-tai" (the JSON of board.py export) with the db capability and call
+// window.showBoard(data) on load and on every change. A demo block <script type="application/json" id="demo-data">
+// with {roster, snaps, log} still plays back for previews.
+function fromExport(x){const hm=(x.capNhat||x.generatedAt||'').slice(11,16)||'--:--';return {roster:x.roster,log:[],snaps:[{t:hm,agents:x.agents||[],gates:x.gates||[],queue:(x.queue||[]).slice(0,6),queueN:(x.queue||[]).length,products:x.products||[],log:0}]}}
+window.showBoard=x=>{D=fromExport(x);i=0;$('scrub').max=0;document.querySelector('.ctrl').hidden=true;draw()};
+const demo=document.getElementById('demo-data');
+if(demo){try{D=JSON.parse(demo.textContent);$('scrub').max=D.snaps.length-1;i=Math.min(30,D.snaps.length-1);draw()}catch(e){$('room').innerHTML='<p class="empty">Không đọc được dữ liệu.</p>'}}
+else{$('room').innerHTML='<p class="empty">Đang chờ dữ liệu bảng…</p>';document.querySelector('.ctrl').hidden=true}
+}
+</script>
