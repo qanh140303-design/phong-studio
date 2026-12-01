@@ -69,6 +69,28 @@ GATES = {
 }
 ARCHIVE_AFTER_H = 12
 
+# What each stage hands to the next desk; the phone board shows it as a packet running along the cable.
+DELIVERABLE = {"facts": "Thông tin SP", "research": "Thông tin SP", "trend": "Hashtag + giờ đăng",
+               "teardown": "3 hướng A/B/C", "hooks": "Hook mới", "script": "Kịch bản", "review": "Kịch bản đã duyệt",
+               "voice": "Giọng đọc", "bible": "Hồ sơ nhân vật", "start-images": "Ảnh khởi đầu", "frame-check": "Khung đạt",
+               "flow-clips": "Clip Flow", "clip-check": "Clip đạt", "assets": "Clip Higgsfield", "master": "Bản master",
+               "post": "Bản hậu kỳ", "edit": "Video dựng", "variants": "Biến thể", "final-check": "Danh sách sửa",
+               "fix": "Video đã sửa", "caption": "Caption + mẹo", "posting": "Gói đăng"}
+FLOW_KEEP = 60
+
+
+def _flow(st: dict, src: str, dst: str, label: str, job: dict) -> None:
+    """Log one hand-off (src/dst are agent keys or "ban" for the owner) for the phone board's cables."""
+    st.setdefault("flows", []).append({"at": _iso(_now()), "from": src, "to": dst, "label": label,
+                                       "prod": job.get("product"), "slug": job.get("slug")})
+    del st["flows"][:-FLOW_KEEP]
+
+
+def _last_handoff_source(st: dict, job: dict):
+    """The agent whose finished work this job starts from: the latest finished job of the same product."""
+    prev = [j for j in st["jobs"] if j["slug"] == job["slug"] and j["id"] != job["id"] and j.get("finishedWorkAt")]
+    return max(prev, key=lambda j: j["finishedWorkAt"]) if prev else None
+
 # Standard flows for `plan`. "stage*" = one job per platform; "stage@N" = the job stops at Cổng N when its
 # work is finished (finish -> waiting_gate; gate --pass -> done). Leave stages out with plan --skip.
 FLOWS = {
@@ -421,6 +443,11 @@ def start_job(st: dict, job_id: str, force: bool = False, home=None) -> dict:
         _push_eta(job, now)
     else:
         job["startedAt"] = _iso(now)
+        src = _last_handoff_source(st, job)
+        if src is None:
+            _flow(st, "ban", job["agent"], "Link sản phẩm", job)
+        elif src["agent"] != job["agent"]:
+            _flow(st, src["agent"], job["agent"], DELIVERABLE.get(src["stage"], "Kết quả"), job)
         job["etaMin"] = _job_minutes(st, job, home)
         job["eta"] = _iso(now + timedelta(minutes=job["etaMin"]))
     return job
@@ -490,6 +517,7 @@ def pass_gate(st: dict, job_id: str, answer: str | None = None) -> dict:
         raise BoardError(f"Việc '{job_id}' không chờ cổng nào.")
     if answer is not None:
         job["answer"] = answer
+    _flow(st, "ban", job["agent"], (answer or "Đã duyệt")[:40], job)
     now = _now()
     if job.get("workDone"):
         job.update(status="done", gate=None, gateAt=None, gatePassed=True, finishedAt=_iso(now), progress=100)
@@ -527,9 +555,12 @@ def finish_job(st: dict, job_id: str, home=None, record: bool = True, skip_gate:
     if job["status"] in ("waiting_gate", "blocked") and job.get("gateAt") and not already:
         job["waitedSec"] = int(job.get("waitedSec", 0) + max(0, (now - _dt(job["gateAt"])).total_seconds()))
     started = _dt(job.get("startedAt"))
+    if not already:
+        job["finishedWorkAt"] = _iso(now)
     if job.get("gateAfter") and not job.get("gatePassed") and not skip_gate:
         job.update(status="waiting_gate", lane=None, gate=GATES.get(str(job["gateAfter"]), str(job["gateAfter"])),
                    gateAt=_iso(now), progress=100, workDone=True)
+        _flow(st, job["agent"], "ban", job["gate"], job)
     else:
         job.update(status="done", lane=None, gate=None, gateAt=None, progress=100, finishedAt=_iso(now))
     if record and started and not already:
@@ -718,6 +749,7 @@ def view(st: dict, home=None) -> dict:
                          "inFlight": slug in inflight, "eta": _iso(end), "etaLabel": _clock(end, now),
                          "remainingMin": round((end - now).total_seconds() / 60) if end and end > now else 0})
     return {"generatedAt": _iso(now), "capNhat": _iso(now), "workspace": workspace(home).name, "maxProducts": st.get("maxProducts"),
+            "flows": list(st.get("flows", [])[-FLOW_KEEP:]),
             "roster": [{"agent": k, "label": v["label"], "role": v["role"], "lanes": len(v["lanes"])} for k, v in AGENTS.items()],
             "productsInFlight": inflight, "agents": agents, "gates": gates, "blocked": blocked,
             "queue": queue, "products": products, "next": next_assignments(st), "updatedAt": st.get("updatedAt")}
